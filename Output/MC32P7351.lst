@@ -1,5 +1,5 @@
 gplink-2.2.37 (Jan 22 2024)
-Listing File Generated: 2026-2-3  16:21:09
+Listing File Generated: 2026-3-14  17:38:45
  
  
 Address  Value    Disassembly              Source
@@ -570,13 +570,13 @@ Address  Value    Disassembly              Source
                                            ;; Starting pCode block
                                            _int_isr	;Function start
                                            ; 0 exit points
-                                           ;	.line	1193; "MC32P7351.c"	__endasm;
+                                           ;	.line	1191; "MC32P7351.c"	__endasm;
                                            	;
 000008   5692     movra   0x92             	movra	_abuf;
 000009   4587     swapar  0x187            	swapar	_PFLAG;
 00000a   5693     movra   0x93             	movra	_statusbuf;
                                            	
-                                           ;	.line	1200; "MC32P7351.c"	if (T3IF & T3IE)
+                                           ;	.line	1198; "MC32P7351.c"	if (T3IF & T3IE)
 00000b   7621     clrr    0x21             	CLRR	r0x106A
 00000c   ff8b     jbclr   0x18b, 0x7       	JBCLR	_INTFbits,7
 00000d   6621     incr    0x21             	INCR	r0x106A
@@ -589,71 +589,71 @@ Address  Value    Disassembly              Source
 000014   5c21     orar    0x21             	ORAR	r0x106A
 000015   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 000016   a0d7     goto    0xd7             	GOTO	_01101_DS_
-                                           ;	.line	1204; "MC32P7351.c"	__1ms_cnt++;
+                                           ;	.line	1202; "MC32P7351.c"	__1ms_cnt++;
 000017   662c     incr    0x2c             	INCR	_int_isr___1ms_cnt_196608_218
                                            ;;unsigned compare: left < lit(0xA=10), size=1
-                                           ;	.line	1205; "MC32P7351.c"	if (__1ms_cnt >= 10)
+                                           ;	.line	1203; "MC32P7351.c"	if (__1ms_cnt >= 10)
 000018   3c0a     movai   0xa              	MOVAI	0x0a
 000019   482c     rsubar  0x2c             	RSUBAR	_int_isr___1ms_cnt_196608_218
 00001a   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 00001b   a09f     goto    0x9f             	GOTO	_01071_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1207; "MC32P7351.c"	__1ms_cnt = 0;
+                                           ;	.line	1205; "MC32P7351.c"	__1ms_cnt = 0;
 00001c   762c     clrr    0x2c             	CLRR	_int_isr___1ms_cnt_196608_218
-                                           ;	.line	1211; "MC32P7351.c"	key_scan_cnt++;
+                                           ;	.line	1209; "MC32P7351.c"	key_scan_cnt++;
 00001d   662d     incr    0x2d             	INCR	_int_isr_key_scan_cnt_327680_220
                                            ;;unsigned compare: left < lit(0xA=10), size=1
-                                           ;	.line	1212; "MC32P7351.c"	if (key_scan_cnt >= 10)
+                                           ;	.line	1210; "MC32P7351.c"	if (key_scan_cnt >= 10)
 00001e   3c0a     movai   0xa              	MOVAI	0x0a
 00001f   482d     rsubar  0x2d             	RSUBAR	_int_isr_key_scan_cnt_327680_220
 000020   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 000021   a024     goto    0x24             	GOTO	_01036_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1214; "MC32P7351.c"	key_scan_cnt = 0;
+                                           ;	.line	1212; "MC32P7351.c"	key_scan_cnt = 0;
 000022   762d     clrr    0x2d             	CLRR	_int_isr_key_scan_cnt_327680_220
-                                           ;	.line	1215; "MC32P7351.c"	key_scan();
+                                           ;	.line	1213; "MC32P7351.c"	key_scan();
 000023   8540     call    0x540            	CALL	_key_scan
                                            _01036_DS_
-                                           ;	.line	1222; "MC32P7351.c"	if (sub_mode_status == SUB_MODE_1_BEGIN)
+                                           ;	.line	1220; "MC32P7351.c"	if (sub_mode_status == SUB_MODE_1_BEGIN)
 000024   588c     movar   0x8c             	MOVAR	_sub_mode_status
 000025   3901     xorai   0x1              	XORAI	0x01
 000026   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
 000027   a035     goto    0x35             	GOTO	_01052_DS_
-                                           ;	.line	1224; "MC32P7351.c"	cnt = 0;
+                                           ;	.line	1222; "MC32P7351.c"	cnt = 0;
 000028   762e     clrr    0x2e             	CLRR	_int_isr_cnt_327680_222
 000029   762f     clrr    0x2f             	CLRR	(_int_isr_cnt_327680_222 + 1)
-                                           ;	.line	1225; "MC32P7351.c"	HEATING_ON();
+                                           ;	.line	1223; "MC32P7351.c"	HEATING_ON();
 00002a   c594     bset    0x194, 0x2       	BSET	_IOP1bits,2
-                                           ;	.line	1227; "MC32P7351.c"	if (PWM1EC)
+                                           ;	.line	1225; "MC32P7351.c"	if (PWM1EC)
 00002b   ed9c     jbset   0x19c, 0x6       	JBSET	_T1CRbits,6
 00002c   a030     goto    0x30             	GOTO	_01041_DS_
-                                           ;	.line	1230; "MC32P7351.c"	PWM1EC = 0;
+                                           ;	.line	1228; "MC32P7351.c"	PWM1EC = 0;
 00002d   dd9c     bclr    0x19c, 0x6       	BCLR	_T1CRbits,6
-                                           ;	.line	1231; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 1; // 一旦定时结束，打开 pwm0
+                                           ;	.line	1229; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 1; // 一旦定时结束，打开 pwm0
 00002e   cc96     bset    0x96, 0x6        	BSET	_flag3,6
 00002f   a032     goto    0x32             	GOTO	_01042_DS_
                                            _01041_DS_
-                                           ;	.line	1236; "MC32P7351.c"	PWM0EC = 0;
+                                           ;	.line	1234; "MC32P7351.c"	PWM0EC = 0;
 000030   dd98     bclr    0x198, 0x6       	BCLR	_T0CRbits,6
-                                           ;	.line	1237; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0; // 一旦定时结束，打开 pwm1
+                                           ;	.line	1235; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0; // 一旦定时结束，打开 pwm1
 000031   dc96     bclr    0x96, 0x6        	BCLR	_flag3,6
                                            _01042_DS_
-                                           ;	.line	1240; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_HANDLING;
+                                           ;	.line	1238; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_HANDLING;
 000032   3c02     movai   0x2              	MOVAI	0x02
 000033   568c     movra   0x8c             	MOVRA	_sub_mode_status
 000034   a051     goto    0x51             	GOTO	_01053_DS_
                                            _01052_DS_
-                                           ;	.line	1242; "MC32P7351.c"	else if (sub_mode_status == SUB_MODE_1_HANDLING)
+                                           ;	.line	1240; "MC32P7351.c"	else if (sub_mode_status == SUB_MODE_1_HANDLING)
 000035   588c     movar   0x8c             	MOVAR	_sub_mode_status
 000036   3902     xorai   0x2              	XORAI	0x02
 000037   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
 000038   a04e     goto    0x4e             	GOTO	_01049_DS_
-                                           ;	.line	1244; "MC32P7351.c"	cnt++;
+                                           ;	.line	1242; "MC32P7351.c"	cnt++;
 000039   662e     incr    0x2e             	INCR	_int_isr_cnt_327680_222
 00003a   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 00003b   662f     incr    0x2f             	INCR	(_int_isr_cnt_327680_222 + 1)
                                            ;;unsigned compare: left < lit(0x3E8=1000), size=2
-                                           ;	.line	1245; "MC32P7351.c"	if (cnt >= 1000)
+                                           ;	.line	1243; "MC32P7351.c"	if (cnt >= 1000)
 00003c   3c03     movai   0x3              	MOVAI	0x03
 00003d   482f     rsubar  0x2f             	RSUBAR	(_int_isr_cnt_327680_222 + 1)
 00003e   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
@@ -664,34 +664,34 @@ Address  Value    Disassembly              Source
 000042   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 000043   a051     goto    0x51             	GOTO	_01053_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1247; "MC32P7351.c"	cnt = 0;
+                                           ;	.line	1245; "MC32P7351.c"	cnt = 0;
 000044   762e     clrr    0x2e             	CLRR	_int_isr_cnt_327680_222
 000045   762f     clrr    0x2f             	CLRR	(_int_isr_cnt_327680_222 + 1)
-                                           ;	.line	1248; "MC32P7351.c"	if (flag_is_enable_pwm0_in_isr)
+                                           ;	.line	1246; "MC32P7351.c"	if (flag_is_enable_pwm0_in_isr)
 000046   ec96     jbset   0x96, 0x6        	JBSET	_flag3,6
 000047   a04a     goto    0x4a             	GOTO	_01044_DS_
-                                           ;	.line	1250; "MC32P7351.c"	PWM0EC = 1;
+                                           ;	.line	1248; "MC32P7351.c"	PWM0EC = 1;
 000048   cd98     bset    0x198, 0x6       	BSET	_T0CRbits,6
 000049   a04b     goto    0x4b             	GOTO	_01045_DS_
                                            _01044_DS_
-                                           ;	.line	1254; "MC32P7351.c"	PWM1EC = 1;
+                                           ;	.line	1252; "MC32P7351.c"	PWM1EC = 1;
 00004a   cd9c     bset    0x19c, 0x6       	BSET	_T1CRbits,6
                                            _01045_DS_
-                                           ;	.line	1257; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_END;
+                                           ;	.line	1255; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_END;
 00004b   3c03     movai   0x3              	MOVAI	0x03
 00004c   568c     movra   0x8c             	MOVRA	_sub_mode_status
 00004d   a051     goto    0x51             	GOTO	_01053_DS_
                                            _01049_DS_
-                                           ;	.line	1262; "MC32P7351.c"	cnt = 0;
+                                           ;	.line	1260; "MC32P7351.c"	cnt = 0;
 00004e   762e     clrr    0x2e             	CLRR	_int_isr_cnt_327680_222
 00004f   762f     clrr    0x2f             	CLRR	(_int_isr_cnt_327680_222 + 1)
-                                           ;	.line	1263; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0;
+                                           ;	.line	1261; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0;
 000050   dc96     bclr    0x96, 0x6        	BCLR	_flag3,6
                                            _01053_DS_
-                                           ;	.line	1267; "MC32P7351.c"	if (FLAG_IS_DEVICE_OPEN)
+                                           ;	.line	1265; "MC32P7351.c"	if (FLAG_IS_DEVICE_OPEN)
 000051   e094     jbset   0x94, 0          	JBSET	_flag1,0
 000052   a061     goto    0x61             	GOTO	_01055_DS_
-                                           ;	.line	1269; "MC32P7351.c"	turn_dir_ms_cnt++;  // 会在 turn_dir_scan_handle() 内处理并清零
+                                           ;	.line	1267; "MC32P7351.c"	turn_dir_ms_cnt++;  // 会在 turn_dir_scan_handle() 内处理并清零
 000053   666c     incr    0x6c             	INCR	_turn_dir_ms_cnt
 000054   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 000055   666d     incr    0x6d             	INCR	(_turn_dir_ms_cnt + 1)
@@ -699,7 +699,7 @@ Address  Value    Disassembly              Source
 000057   666e     incr    0x6e             	INCR	(_turn_dir_ms_cnt + 2)
 000058   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 000059   666f     incr    0x6f             	INCR	(_turn_dir_ms_cnt + 3)
-                                           ;	.line	1270; "MC32P7351.c"	shut_down_ms_cnt++; // 会在 shutdown_scan_handle() 内处理并清零
+                                           ;	.line	1268; "MC32P7351.c"	shut_down_ms_cnt++; // 会在 shutdown_scan_handle() 内处理并清零
 00005a   6670     incr    0x70             	INCR	_shut_down_ms_cnt
 00005b   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 00005c   6671     incr    0x71             	INCR	(_shut_down_ms_cnt + 1)
@@ -708,15 +708,15 @@ Address  Value    Disassembly              Source
 00005f   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 000060   6673     incr    0x73             	INCR	(_shut_down_ms_cnt + 3)
                                            _01055_DS_
-                                           ;	.line	1276; "MC32P7351.c"	if (flag_maybe_low_battery)
+                                           ;	.line	1274; "MC32P7351.c"	if (flag_maybe_low_battery)
 000061   e496     jbset   0x96, 0x2        	JBSET	_flag3,2
 000062   a072     goto    0x72             	GOTO	_01059_DS_
-                                           ;	.line	1278; "MC32P7351.c"	low_bat_cnt++;
+                                           ;	.line	1276; "MC32P7351.c"	low_bat_cnt++;
 000063   6630     incr    0x30             	INCR	_int_isr_low_bat_cnt_327680_234
 000064   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 000065   6631     incr    0x31             	INCR	(_int_isr_low_bat_cnt_327680_234 + 1)
                                            ;;unsigned compare: left < lit(0x1388=5000), size=2
-                                           ;	.line	1279; "MC32P7351.c"	if (low_bat_cnt >= 5000) // xx ms
+                                           ;	.line	1277; "MC32P7351.c"	if (low_bat_cnt >= 5000) // xx ms
 000066   3c13     movai   0x13             	MOVAI	0x13
 000067   4831     rsubar  0x31             	RSUBAR	(_int_isr_low_bat_cnt_327680_234 + 1)
 000068   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
@@ -727,26 +727,26 @@ Address  Value    Disassembly              Source
 00006c   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 00006d   a074     goto    0x74             	GOTO	_01060_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1281; "MC32P7351.c"	low_bat_cnt = 0;
+                                           ;	.line	1279; "MC32P7351.c"	low_bat_cnt = 0;
 00006e   7630     clrr    0x30             	CLRR	_int_isr_low_bat_cnt_327680_234
 00006f   7631     clrr    0x31             	CLRR	(_int_isr_low_bat_cnt_327680_234 + 1)
-                                           ;	.line	1282; "MC32P7351.c"	flag_is_low_battery = 1;
+                                           ;	.line	1280; "MC32P7351.c"	flag_is_low_battery = 1;
 000070   c495     bset    0x95, 0x2        	BSET	_flag2,2
 000071   a074     goto    0x74             	GOTO	_01060_DS_
                                            _01059_DS_
-                                           ;	.line	1287; "MC32P7351.c"	low_bat_cnt = 0;
+                                           ;	.line	1285; "MC32P7351.c"	low_bat_cnt = 0;
 000072   7630     clrr    0x30             	CLRR	_int_isr_low_bat_cnt_327680_234
 000073   7631     clrr    0x31             	CLRR	(_int_isr_low_bat_cnt_327680_234 + 1)
                                            _01060_DS_
-                                           ;	.line	1293; "MC32P7351.c"	if (flag_tim_scan_maybe_shut_down)
+                                           ;	.line	1291; "MC32P7351.c"	if (flag_tim_scan_maybe_shut_down)
 000074   e696     jbset   0x96, 0x3        	JBSET	_flag3,3
 000075   a085     goto    0x85             	GOTO	_01064_DS_
-                                           ;	.line	1295; "MC32P7351.c"	shut_down_bat_cnt++;
+                                           ;	.line	1293; "MC32P7351.c"	shut_down_bat_cnt++;
 000076   6632     incr    0x32             	INCR	_int_isr_shut_down_bat_cnt_327680_238
 000077   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 000078   6633     incr    0x33             	INCR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
                                            ;;unsigned compare: left < lit(0x3E8=1000), size=2
-                                           ;	.line	1296; "MC32P7351.c"	if (shut_down_bat_cnt >= 1000) // xx ms
+                                           ;	.line	1294; "MC32P7351.c"	if (shut_down_bat_cnt >= 1000) // xx ms
 000079   3c03     movai   0x3              	MOVAI	0x03
 00007a   4833     rsubar  0x33             	RSUBAR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
 00007b   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
@@ -757,28 +757,28 @@ Address  Value    Disassembly              Source
 00007f   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 000080   a088     goto    0x88             	GOTO	_01065_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1298; "MC32P7351.c"	shut_down_bat_cnt = 0;
+                                           ;	.line	1296; "MC32P7351.c"	shut_down_bat_cnt = 0;
 000081   7632     clrr    0x32             	CLRR	_int_isr_shut_down_bat_cnt_327680_238
 000082   7633     clrr    0x33             	CLRR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
-                                           ;	.line	1299; "MC32P7351.c"	flag_is_needed_shut_down = 1;
+                                           ;	.line	1297; "MC32P7351.c"	flag_is_needed_shut_down = 1;
 000083   c896     bset    0x96, 0x4        	BSET	_flag3,4
 000084   a088     goto    0x88             	GOTO	_01065_DS_
                                            _01064_DS_
-                                           ;	.line	1304; "MC32P7351.c"	shut_down_bat_cnt = 0;
+                                           ;	.line	1302; "MC32P7351.c"	shut_down_bat_cnt = 0;
 000085   7632     clrr    0x32             	CLRR	_int_isr_shut_down_bat_cnt_327680_238
 000086   7633     clrr    0x33             	CLRR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
-                                           ;	.line	1305; "MC32P7351.c"	flag_is_needed_shut_down = 0;
+                                           ;	.line	1303; "MC32P7351.c"	flag_is_needed_shut_down = 0;
 000087   d896     bclr    0x96, 0x4        	BCLR	_flag3,4
                                            _01065_DS_
-                                           ;	.line	1311; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING)
+                                           ;	.line	1309; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING)
 000088   e494     jbset   0x94, 0x2        	JBSET	_flag1,2
 000089   a09f     goto    0x9f             	GOTO	_01071_DS_
-                                           ;	.line	1313; "MC32P7351.c"	update_current_time_cnt++;
+                                           ;	.line	1311; "MC32P7351.c"	update_current_time_cnt++;
 00008a   6634     incr    0x34             	INCR	_int_isr_update_current_time_cnt_327680_242
 00008b   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 00008c   6635     incr    0x35             	INCR	(_int_isr_update_current_time_cnt_327680_242 + 1)
                                            ;;unsigned compare: left < lit(0x1F4=500), size=2
-                                           ;	.line	1314; "MC32P7351.c"	if (update_current_time_cnt >= 500)
+                                           ;	.line	1312; "MC32P7351.c"	if (update_current_time_cnt >= 500)
 00008d   3c01     movai   0x1              	MOVAI	0x01
 00008e   4835     rsubar  0x35             	RSUBAR	(_int_isr_update_current_time_cnt_327680_242 + 1)
 00008f   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
@@ -789,13 +789,13 @@ Address  Value    Disassembly              Source
 000093   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 000094   a098     goto    0x98             	GOTO	_01067_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1316; "MC32P7351.c"	update_current_time_cnt = 0;
+                                           ;	.line	1314; "MC32P7351.c"	update_current_time_cnt = 0;
 000095   7634     clrr    0x34             	CLRR	_int_isr_update_current_time_cnt_327680_242
 000096   7635     clrr    0x35             	CLRR	(_int_isr_update_current_time_cnt_327680_242 + 1)
-                                           ;	.line	1317; "MC32P7351.c"	flag_is_update_current = 1;
+                                           ;	.line	1315; "MC32P7351.c"	flag_is_update_current = 1;
 000097   ca96     bset    0x96, 0x5        	BSET	_flag3,5
                                            _01067_DS_
-                                           ;	.line	1320; "MC32P7351.c"	charge_time_cnt++;
+                                           ;	.line	1318; "MC32P7351.c"	charge_time_cnt++;
 000098   667c     incr    0x7c             	INCR	_charge_time_cnt
 000099   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 00009a   667d     incr    0x7d             	INCR	(_charge_time_cnt + 1)
@@ -804,102 +804,102 @@ Address  Value    Disassembly              Source
 00009d   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 00009e   667f     incr    0x7f             	INCR	(_charge_time_cnt + 3)
                                            _01071_DS_
-                                           ;	.line	1332; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING && 0 == FLAG_BAT_IS_FULL && 0 == flag_is_led_breath_disable)
+                                           ;	.line	1330; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING && 0 == FLAG_BAT_IS_FULL && 0 == flag_is_led_breath_disable)
 00009f   e494     jbset   0x94, 0x2        	JBSET	_flag1,2
 0000a0   a0d6     goto    0xd6             	GOTO	_01097_DS_
 0000a1   fa94     jbclr   0x94, 0x5        	JBCLR	_flag1,5
 0000a2   a0d6     goto    0xd6             	GOTO	_01097_DS_
 0000a3   f096     jbclr   0x96, 0          	JBCLR	_flag3,0
 0000a4   a0d6     goto    0xd6             	GOTO	_01097_DS_
-                                           ;	.line	1335; "MC32P7351.c"	if (pwm_counter < pwm_duty)
+                                           ;	.line	1333; "MC32P7351.c"	if (pwm_counter < pwm_duty)
 0000a5   5839     movar   0x39             	MOVAR	_pwm_duty
 0000a6   4837     rsubar  0x37             	RSUBAR	_pwm_counter
 0000a7   f187     jbclr   0x187, 0         	JBCLR	PFLAG,0
 0000a8   a0ac     goto    0xac             	GOTO	_01073_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1337; "MC32P7351.c"	led_state = 1; // LED亮
+                                           ;	.line	1335; "MC32P7351.c"	led_state = 1; // LED亮
 0000a9   3c01     movai   0x1              	MOVAI	0x01
 0000aa   5636     movra   0x36             	MOVRA	_led_state
 0000ab   a0ad     goto    0xad             	GOTO	_01074_DS_
                                            _01073_DS_
-                                           ;	.line	1341; "MC32P7351.c"	led_state = 0; // LED灭
+                                           ;	.line	1339; "MC32P7351.c"	led_state = 0; // LED灭
 0000ac   7636     clrr    0x36             	CLRR	_led_state
                                            _01074_DS_
-                                           ;	.line	1345; "MC32P7351.c"	pwm_counter++;
+                                           ;	.line	1343; "MC32P7351.c"	pwm_counter++;
 0000ad   6637     incr    0x37             	INCR	_pwm_counter
                                            ;;unsigned compare: left < lit(0x64=100), size=1
-                                           ;	.line	1346; "MC32P7351.c"	if (pwm_counter >= PWM_MAX_LEVEL)
+                                           ;	.line	1344; "MC32P7351.c"	if (pwm_counter >= PWM_MAX_LEVEL)
 0000ae   3c64     movai   0x64             	MOVAI	0x64
 0000af   4837     rsubar  0x37             	RSUBAR	_pwm_counter
 0000b0   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 0000b1   a0b3     goto    0xb3             	GOTO	_01076_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1348; "MC32P7351.c"	pwm_counter = 0;
+                                           ;	.line	1346; "MC32P7351.c"	pwm_counter = 0;
 0000b2   7637     clrr    0x37             	CLRR	_pwm_counter
                                            _01076_DS_
-                                           ;	.line	1352; "MC32P7351.c"	breath_counter++;
+                                           ;	.line	1350; "MC32P7351.c"	breath_counter++;
 0000b3   6638     incr    0x38             	INCR	_breath_counter
                                            ;;unsigned compare: left < lit(0xC8=200), size=1
-                                           ;	.line	1353; "MC32P7351.c"	if (breath_counter >= BREATH_PERIOD)
+                                           ;	.line	1351; "MC32P7351.c"	if (breath_counter >= BREATH_PERIOD)
 0000b4   3cc8     movai   0xc8             	MOVAI	0xc8
 0000b5   4838     rsubar  0x38             	RSUBAR	_breath_counter
 0000b6   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 0000b7   a0cf     goto    0xcf             	GOTO	_01086_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1355; "MC32P7351.c"	breath_counter = 0;
+                                           ;	.line	1353; "MC32P7351.c"	breath_counter = 0;
 0000b8   7638     clrr    0x38             	CLRR	_breath_counter
-                                           ;	.line	1358; "MC32P7351.c"	if (breath_direction == 0)
+                                           ;	.line	1356; "MC32P7351.c"	if (breath_direction == 0)
 0000b9   3c00     movai   0                	MOVAI	0x00
 0000ba   5c3a     orar    0x3a             	ORAR	_breath_direction
 0000bb   e587     jbset   0x187, 0x2       	JBSET	PFLAG,2
 0000bc   a0c7     goto    0xc7             	GOTO	_01083_DS_
-                                           ;	.line	1361; "MC32P7351.c"	pwm_duty++;
+                                           ;	.line	1359; "MC32P7351.c"	pwm_duty++;
 0000bd   6639     incr    0x39             	INCR	_pwm_duty
                                            ;;unsigned compare: left < lit(0x64=100), size=1
-                                           ;	.line	1362; "MC32P7351.c"	if (pwm_duty >= PWM_MAX_LEVEL)
+                                           ;	.line	1360; "MC32P7351.c"	if (pwm_duty >= PWM_MAX_LEVEL)
 0000be   3c64     movai   0x64             	MOVAI	0x64
 0000bf   4839     rsubar  0x39             	RSUBAR	_pwm_duty
 0000c0   e187     jbset   0x187, 0         	JBSET	PFLAG,0
 0000c1   a0cf     goto    0xcf             	GOTO	_01086_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1364; "MC32P7351.c"	pwm_duty = PWM_MAX_LEVEL;
+                                           ;	.line	1362; "MC32P7351.c"	pwm_duty = PWM_MAX_LEVEL;
 0000c2   3c64     movai   0x64             	MOVAI	0x64
 0000c3   5639     movra   0x39             	MOVRA	_pwm_duty
-                                           ;	.line	1365; "MC32P7351.c"	breath_direction = 1; // 切换到渐暗
+                                           ;	.line	1363; "MC32P7351.c"	breath_direction = 1; // 切换到渐暗
 0000c4   3c01     movai   0x1              	MOVAI	0x01
 0000c5   563a     movra   0x3a             	MOVRA	_breath_direction
 0000c6   a0cf     goto    0xcf             	GOTO	_01086_DS_
                                            _01083_DS_
-                                           ;	.line	1371; "MC32P7351.c"	if (pwm_duty > 0)
+                                           ;	.line	1369; "MC32P7351.c"	if (pwm_duty > 0)
 0000c7   3c00     movai   0                	MOVAI	0x00
 0000c8   5c39     orar    0x39             	ORAR	_pwm_duty
 0000c9   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 0000ca   a0cd     goto    0xcd             	GOTO	_01080_DS_
-                                           ;	.line	1373; "MC32P7351.c"	pwm_duty--;
+                                           ;	.line	1371; "MC32P7351.c"	pwm_duty--;
 0000cb   6e39     decr    0x39             	DECR	_pwm_duty
 0000cc   a0cf     goto    0xcf             	GOTO	_01086_DS_
                                            _01080_DS_
-                                           ;	.line	1377; "MC32P7351.c"	pwm_duty = 0;
+                                           ;	.line	1375; "MC32P7351.c"	pwm_duty = 0;
 0000cd   7639     clrr    0x39             	CLRR	_pwm_duty
-                                           ;	.line	1378; "MC32P7351.c"	breath_direction = 0; // 切换到渐亮
+                                           ;	.line	1376; "MC32P7351.c"	breath_direction = 0; // 切换到渐亮
 0000ce   763a     clrr    0x3a             	CLRR	_breath_direction
                                            _01086_DS_
-                                           ;	.line	1385; "MC32P7351.c"	if (led_state)
+                                           ;	.line	1383; "MC32P7351.c"	if (led_state)
 0000cf   3c00     movai   0                	MOVAI	0x00
 0000d0   5c36     orar    0x36             	ORAR	_led_state
 0000d1   f587     jbclr   0x187, 0x2       	JBCLR	PFLAG,2
 0000d2   a0d5     goto    0xd5             	GOTO	_01090_DS_
-                                           ;	.line	1388; "MC32P7351.c"	LED_RED_ON();
+                                           ;	.line	1386; "MC32P7351.c"	LED_RED_ON();
 0000d3   d994     bclr    0x194, 0x4       	BCLR	_IOP1bits,4
 0000d4   a0d6     goto    0xd6             	GOTO	_01097_DS_
                                            _01090_DS_
-                                           ;	.line	1393; "MC32P7351.c"	LED_RED_OFF();
+                                           ;	.line	1391; "MC32P7351.c"	LED_RED_OFF();
 0000d5   c994     bset    0x194, 0x4       	BSET	_IOP1bits,4
                                            _01097_DS_
-                                           ;	.line	1397; "MC32P7351.c"	T3IF = 0;
+                                           ;	.line	1395; "MC32P7351.c"	T3IF = 0;
 0000d6   df8b     bclr    0x18b, 0x7       	BCLR	_INTFbits,7
                                            _01101_DS_
-                                           ;	.line	1405; "MC32P7351.c"	__endasm;
+                                           ;	.line	1403; "MC32P7351.c"	__endasm;
                                            	;
 0000d7   4493     swapar  0x93             	swapar	_statusbuf;
 0000d8   5787     movra   0x187            	movra	_PFLAG;
@@ -907,7 +907,7 @@ Address  Value    Disassembly              Source
 0000da   4492     swapar  0x92             	swapar	_abuf;
                                            	
                                            END_OF_INTERRUPT
-                                           ;	.line	1406; "MC32P7351.c"	}
+                                           ;	.line	1404; "MC32P7351.c"	}
 0000db   000d     retie                    	RETIE	
                                            
                                            ;--------------------------------------------------------
@@ -1803,14 +1803,14 @@ Address  Value    Disassembly              Source
 000357   668e     incr    0x8e             	INCR	_i
 000358   a34e     goto    0x34e            	GOTO	_00891_DS_
                                            _00873_DS_
-                                           ;	.line	1169; "MC32P7351.c"	low_power_scan_handle();
+                                           ;	.line	1169; "MC32P7351.c"	low_power_scan_handle(); // 低功耗
 000359   835d     call    0x35d            	CALL	_low_power_scan_handle
-                                           ;	.line	1176; "MC32P7351.c"	__endasm;
+                                           ;	.line	1174; "MC32P7351.c"	__endasm;
                                            	;
 00035a   000e     clrwdt                   	CLRWDT;
                                            	
 00035b   a0f9     goto    0xf9             	GOTO	_00875_DS_
-                                           ;	.line	1179; "MC32P7351.c"	}
+                                           ;	.line	1177; "MC32P7351.c"	}
 00035c   000c     return                   	RETURN	
                                            ; exit point of _main
                                            
@@ -3467,7 +3467,7 @@ Address  Value    Disassembly              Source
                                            ;--------------------------------------------------------
                                            ; File Created by SN-SDCC : SinoMCU ANSI-C Compiler
                                            ; Version 2.0.0 (Dec 11 2019) (MINGW32)
-                                           ; This file was generated Tue Feb 03 16:21:09 2026
+                                           ; This file was generated Sat Mar 14 17:38:45 2026
                                            ;--------------------------------------------------------
                                            ; MC32 port for the RISC core
                                            ;--------------------------------------------------------
@@ -4041,13 +4041,13 @@ Address  Value    Disassembly              Source
                                            ;; Starting pCode block
                                            _int_isr	;Function start
                                            ; 0 exit points
-                                           ;	.line	1193; "MC32P7351.c"	__endasm;
+                                           ;	.line	1191; "MC32P7351.c"	__endasm;
                                            	;
                                            	movra	_abuf;
                                            	swapar	_PFLAG;
                                            	movra	_statusbuf;
                                            	
-                                           ;	.line	1200; "MC32P7351.c"	if (T3IF & T3IE)
+                                           ;	.line	1198; "MC32P7351.c"	if (T3IF & T3IE)
                                            	CLRR	r0x106A
                                            	JBCLR	_INTFbits,7
                                            	INCR	r0x106A
@@ -4060,71 +4060,71 @@ Address  Value    Disassembly              Source
                                            	ORAR	r0x106A
                                            	JBCLR	PFLAG,2
                                            	GOTO	_01101_DS_
-                                           ;	.line	1204; "MC32P7351.c"	__1ms_cnt++;
+                                           ;	.line	1202; "MC32P7351.c"	__1ms_cnt++;
                                            	INCR	_int_isr___1ms_cnt_196608_218
                                            ;;unsigned compare: left < lit(0xA=10), size=1
-                                           ;	.line	1205; "MC32P7351.c"	if (__1ms_cnt >= 10)
+                                           ;	.line	1203; "MC32P7351.c"	if (__1ms_cnt >= 10)
                                            	MOVAI	0x0a
                                            	RSUBAR	_int_isr___1ms_cnt_196608_218
                                            	JBSET	PFLAG,0
                                            	GOTO	_01071_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1207; "MC32P7351.c"	__1ms_cnt = 0;
+                                           ;	.line	1205; "MC32P7351.c"	__1ms_cnt = 0;
                                            	CLRR	_int_isr___1ms_cnt_196608_218
-                                           ;	.line	1211; "MC32P7351.c"	key_scan_cnt++;
+                                           ;	.line	1209; "MC32P7351.c"	key_scan_cnt++;
                                            	INCR	_int_isr_key_scan_cnt_327680_220
                                            ;;unsigned compare: left < lit(0xA=10), size=1
-                                           ;	.line	1212; "MC32P7351.c"	if (key_scan_cnt >= 10)
+                                           ;	.line	1210; "MC32P7351.c"	if (key_scan_cnt >= 10)
                                            	MOVAI	0x0a
                                            	RSUBAR	_int_isr_key_scan_cnt_327680_220
                                            	JBSET	PFLAG,0
                                            	GOTO	_01036_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1214; "MC32P7351.c"	key_scan_cnt = 0;
+                                           ;	.line	1212; "MC32P7351.c"	key_scan_cnt = 0;
                                            	CLRR	_int_isr_key_scan_cnt_327680_220
-                                           ;	.line	1215; "MC32P7351.c"	key_scan();
+                                           ;	.line	1213; "MC32P7351.c"	key_scan();
                                            	CALL	_key_scan
                                            _01036_DS_
-                                           ;	.line	1222; "MC32P7351.c"	if (sub_mode_status == SUB_MODE_1_BEGIN)
+                                           ;	.line	1220; "MC32P7351.c"	if (sub_mode_status == SUB_MODE_1_BEGIN)
                                            	MOVAR	_sub_mode_status
                                            	XORAI	0x01
                                            	JBSET	PFLAG,2
                                            	GOTO	_01052_DS_
-                                           ;	.line	1224; "MC32P7351.c"	cnt = 0;
+                                           ;	.line	1222; "MC32P7351.c"	cnt = 0;
                                            	CLRR	_int_isr_cnt_327680_222
                                            	CLRR	(_int_isr_cnt_327680_222 + 1)
-                                           ;	.line	1225; "MC32P7351.c"	HEATING_ON();
+                                           ;	.line	1223; "MC32P7351.c"	HEATING_ON();
                                            	BSET	_IOP1bits,2
-                                           ;	.line	1227; "MC32P7351.c"	if (PWM1EC)
+                                           ;	.line	1225; "MC32P7351.c"	if (PWM1EC)
                                            	JBSET	_T1CRbits,6
                                            	GOTO	_01041_DS_
-                                           ;	.line	1230; "MC32P7351.c"	PWM1EC = 0;
+                                           ;	.line	1228; "MC32P7351.c"	PWM1EC = 0;
                                            	BCLR	_T1CRbits,6
-                                           ;	.line	1231; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 1; // 一旦定时结束，打开 pwm0
+                                           ;	.line	1229; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 1; // 一旦定时结束，打开 pwm0
                                            	BSET	_flag3,6
                                            	GOTO	_01042_DS_
                                            _01041_DS_
-                                           ;	.line	1236; "MC32P7351.c"	PWM0EC = 0;
+                                           ;	.line	1234; "MC32P7351.c"	PWM0EC = 0;
                                            	BCLR	_T0CRbits,6
-                                           ;	.line	1237; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0; // 一旦定时结束，打开 pwm1
+                                           ;	.line	1235; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0; // 一旦定时结束，打开 pwm1
                                            	BCLR	_flag3,6
                                            _01042_DS_
-                                           ;	.line	1240; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_HANDLING;
+                                           ;	.line	1238; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_HANDLING;
                                            	MOVAI	0x02
                                            	MOVRA	_sub_mode_status
                                            	GOTO	_01053_DS_
                                            _01052_DS_
-                                           ;	.line	1242; "MC32P7351.c"	else if (sub_mode_status == SUB_MODE_1_HANDLING)
+                                           ;	.line	1240; "MC32P7351.c"	else if (sub_mode_status == SUB_MODE_1_HANDLING)
                                            	MOVAR	_sub_mode_status
                                            	XORAI	0x02
                                            	JBSET	PFLAG,2
                                            	GOTO	_01049_DS_
-                                           ;	.line	1244; "MC32P7351.c"	cnt++;
+                                           ;	.line	1242; "MC32P7351.c"	cnt++;
                                            	INCR	_int_isr_cnt_327680_222
                                            	JBCLR	PFLAG,2
                                            	INCR	(_int_isr_cnt_327680_222 + 1)
                                            ;;unsigned compare: left < lit(0x3E8=1000), size=2
-                                           ;	.line	1245; "MC32P7351.c"	if (cnt >= 1000)
+                                           ;	.line	1243; "MC32P7351.c"	if (cnt >= 1000)
                                            	MOVAI	0x03
                                            	RSUBAR	(_int_isr_cnt_327680_222 + 1)
                                            	JBSET	PFLAG,2
@@ -4135,34 +4135,34 @@ Address  Value    Disassembly              Source
                                            	JBSET	PFLAG,0
                                            	GOTO	_01053_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1247; "MC32P7351.c"	cnt = 0;
+                                           ;	.line	1245; "MC32P7351.c"	cnt = 0;
                                            	CLRR	_int_isr_cnt_327680_222
                                            	CLRR	(_int_isr_cnt_327680_222 + 1)
-                                           ;	.line	1248; "MC32P7351.c"	if (flag_is_enable_pwm0_in_isr)
+                                           ;	.line	1246; "MC32P7351.c"	if (flag_is_enable_pwm0_in_isr)
                                            	JBSET	_flag3,6
                                            	GOTO	_01044_DS_
-                                           ;	.line	1250; "MC32P7351.c"	PWM0EC = 1;
+                                           ;	.line	1248; "MC32P7351.c"	PWM0EC = 1;
                                            	BSET	_T0CRbits,6
                                            	GOTO	_01045_DS_
                                            _01044_DS_
-                                           ;	.line	1254; "MC32P7351.c"	PWM1EC = 1;
+                                           ;	.line	1252; "MC32P7351.c"	PWM1EC = 1;
                                            	BSET	_T1CRbits,6
                                            _01045_DS_
-                                           ;	.line	1257; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_END;
+                                           ;	.line	1255; "MC32P7351.c"	sub_mode_status = SUB_MODE_1_END;
                                            	MOVAI	0x03
                                            	MOVRA	_sub_mode_status
                                            	GOTO	_01053_DS_
                                            _01049_DS_
-                                           ;	.line	1262; "MC32P7351.c"	cnt = 0;
+                                           ;	.line	1260; "MC32P7351.c"	cnt = 0;
                                            	CLRR	_int_isr_cnt_327680_222
                                            	CLRR	(_int_isr_cnt_327680_222 + 1)
-                                           ;	.line	1263; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0;
+                                           ;	.line	1261; "MC32P7351.c"	flag_is_enable_pwm0_in_isr = 0;
                                            	BCLR	_flag3,6
                                            _01053_DS_
-                                           ;	.line	1267; "MC32P7351.c"	if (FLAG_IS_DEVICE_OPEN)
+                                           ;	.line	1265; "MC32P7351.c"	if (FLAG_IS_DEVICE_OPEN)
                                            	JBSET	_flag1,0
                                            	GOTO	_01055_DS_
-                                           ;	.line	1269; "MC32P7351.c"	turn_dir_ms_cnt++;  // 会在 turn_dir_scan_handle() 内处理并清零
+                                           ;	.line	1267; "MC32P7351.c"	turn_dir_ms_cnt++;  // 会在 turn_dir_scan_handle() 内处理并清零
                                            	INCR	_turn_dir_ms_cnt
                                            	JBCLR	PFLAG,2
                                            	INCR	(_turn_dir_ms_cnt + 1)
@@ -4170,7 +4170,7 @@ Address  Value    Disassembly              Source
                                            	INCR	(_turn_dir_ms_cnt + 2)
                                            	JBCLR	PFLAG,2
                                            	INCR	(_turn_dir_ms_cnt + 3)
-                                           ;	.line	1270; "MC32P7351.c"	shut_down_ms_cnt++; // 会在 shutdown_scan_handle() 内处理并清零
+                                           ;	.line	1268; "MC32P7351.c"	shut_down_ms_cnt++; // 会在 shutdown_scan_handle() 内处理并清零
                                            	INCR	_shut_down_ms_cnt
                                            	JBCLR	PFLAG,2
                                            	INCR	(_shut_down_ms_cnt + 1)
@@ -4179,15 +4179,15 @@ Address  Value    Disassembly              Source
                                            	JBCLR	PFLAG,2
                                            	INCR	(_shut_down_ms_cnt + 3)
                                            _01055_DS_
-                                           ;	.line	1276; "MC32P7351.c"	if (flag_maybe_low_battery)
+                                           ;	.line	1274; "MC32P7351.c"	if (flag_maybe_low_battery)
                                            	JBSET	_flag3,2
                                            	GOTO	_01059_DS_
-                                           ;	.line	1278; "MC32P7351.c"	low_bat_cnt++;
+                                           ;	.line	1276; "MC32P7351.c"	low_bat_cnt++;
                                            	INCR	_int_isr_low_bat_cnt_327680_234
                                            	JBCLR	PFLAG,2
                                            	INCR	(_int_isr_low_bat_cnt_327680_234 + 1)
                                            ;;unsigned compare: left < lit(0x1388=5000), size=2
-                                           ;	.line	1279; "MC32P7351.c"	if (low_bat_cnt >= 5000) // xx ms
+                                           ;	.line	1277; "MC32P7351.c"	if (low_bat_cnt >= 5000) // xx ms
                                            	MOVAI	0x13
                                            	RSUBAR	(_int_isr_low_bat_cnt_327680_234 + 1)
                                            	JBSET	PFLAG,2
@@ -4198,26 +4198,26 @@ Address  Value    Disassembly              Source
                                            	JBSET	PFLAG,0
                                            	GOTO	_01060_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1281; "MC32P7351.c"	low_bat_cnt = 0;
+                                           ;	.line	1279; "MC32P7351.c"	low_bat_cnt = 0;
                                            	CLRR	_int_isr_low_bat_cnt_327680_234
                                            	CLRR	(_int_isr_low_bat_cnt_327680_234 + 1)
-                                           ;	.line	1282; "MC32P7351.c"	flag_is_low_battery = 1;
+                                           ;	.line	1280; "MC32P7351.c"	flag_is_low_battery = 1;
                                            	BSET	_flag2,2
                                            	GOTO	_01060_DS_
                                            _01059_DS_
-                                           ;	.line	1287; "MC32P7351.c"	low_bat_cnt = 0;
+                                           ;	.line	1285; "MC32P7351.c"	low_bat_cnt = 0;
                                            	CLRR	_int_isr_low_bat_cnt_327680_234
                                            	CLRR	(_int_isr_low_bat_cnt_327680_234 + 1)
                                            _01060_DS_
-                                           ;	.line	1293; "MC32P7351.c"	if (flag_tim_scan_maybe_shut_down)
+                                           ;	.line	1291; "MC32P7351.c"	if (flag_tim_scan_maybe_shut_down)
                                            	JBSET	_flag3,3
                                            	GOTO	_01064_DS_
-                                           ;	.line	1295; "MC32P7351.c"	shut_down_bat_cnt++;
+                                           ;	.line	1293; "MC32P7351.c"	shut_down_bat_cnt++;
                                            	INCR	_int_isr_shut_down_bat_cnt_327680_238
                                            	JBCLR	PFLAG,2
                                            	INCR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
                                            ;;unsigned compare: left < lit(0x3E8=1000), size=2
-                                           ;	.line	1296; "MC32P7351.c"	if (shut_down_bat_cnt >= 1000) // xx ms
+                                           ;	.line	1294; "MC32P7351.c"	if (shut_down_bat_cnt >= 1000) // xx ms
                                            	MOVAI	0x03
                                            	RSUBAR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
                                            	JBSET	PFLAG,2
@@ -4228,28 +4228,28 @@ Address  Value    Disassembly              Source
                                            	JBSET	PFLAG,0
                                            	GOTO	_01065_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1298; "MC32P7351.c"	shut_down_bat_cnt = 0;
+                                           ;	.line	1296; "MC32P7351.c"	shut_down_bat_cnt = 0;
                                            	CLRR	_int_isr_shut_down_bat_cnt_327680_238
                                            	CLRR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
-                                           ;	.line	1299; "MC32P7351.c"	flag_is_needed_shut_down = 1;
+                                           ;	.line	1297; "MC32P7351.c"	flag_is_needed_shut_down = 1;
                                            	BSET	_flag3,4
                                            	GOTO	_01065_DS_
                                            _01064_DS_
-                                           ;	.line	1304; "MC32P7351.c"	shut_down_bat_cnt = 0;
+                                           ;	.line	1302; "MC32P7351.c"	shut_down_bat_cnt = 0;
                                            	CLRR	_int_isr_shut_down_bat_cnt_327680_238
                                            	CLRR	(_int_isr_shut_down_bat_cnt_327680_238 + 1)
-                                           ;	.line	1305; "MC32P7351.c"	flag_is_needed_shut_down = 0;
+                                           ;	.line	1303; "MC32P7351.c"	flag_is_needed_shut_down = 0;
                                            	BCLR	_flag3,4
                                            _01065_DS_
-                                           ;	.line	1311; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING)
+                                           ;	.line	1309; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING)
                                            	JBSET	_flag1,2
                                            	GOTO	_01071_DS_
-                                           ;	.line	1313; "MC32P7351.c"	update_current_time_cnt++;
+                                           ;	.line	1311; "MC32P7351.c"	update_current_time_cnt++;
                                            	INCR	_int_isr_update_current_time_cnt_327680_242
                                            	JBCLR	PFLAG,2
                                            	INCR	(_int_isr_update_current_time_cnt_327680_242 + 1)
                                            ;;unsigned compare: left < lit(0x1F4=500), size=2
-                                           ;	.line	1314; "MC32P7351.c"	if (update_current_time_cnt >= 500)
+                                           ;	.line	1312; "MC32P7351.c"	if (update_current_time_cnt >= 500)
                                            	MOVAI	0x01
                                            	RSUBAR	(_int_isr_update_current_time_cnt_327680_242 + 1)
                                            	JBSET	PFLAG,2
@@ -4260,13 +4260,13 @@ Address  Value    Disassembly              Source
                                            	JBSET	PFLAG,0
                                            	GOTO	_01067_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1316; "MC32P7351.c"	update_current_time_cnt = 0;
+                                           ;	.line	1314; "MC32P7351.c"	update_current_time_cnt = 0;
                                            	CLRR	_int_isr_update_current_time_cnt_327680_242
                                            	CLRR	(_int_isr_update_current_time_cnt_327680_242 + 1)
-                                           ;	.line	1317; "MC32P7351.c"	flag_is_update_current = 1;
+                                           ;	.line	1315; "MC32P7351.c"	flag_is_update_current = 1;
                                            	BSET	_flag3,5
                                            _01067_DS_
-                                           ;	.line	1320; "MC32P7351.c"	charge_time_cnt++;
+                                           ;	.line	1318; "MC32P7351.c"	charge_time_cnt++;
                                            	INCR	_charge_time_cnt
                                            	JBCLR	PFLAG,2
                                            	INCR	(_charge_time_cnt + 1)
@@ -4275,102 +4275,102 @@ Address  Value    Disassembly              Source
                                            	JBCLR	PFLAG,2
                                            	INCR	(_charge_time_cnt + 3)
                                            _01071_DS_
-                                           ;	.line	1332; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING && 0 == FLAG_BAT_IS_FULL && 0 == flag_is_led_breath_disable)
+                                           ;	.line	1330; "MC32P7351.c"	if (FLAG_IS_IN_CHARGING && 0 == FLAG_BAT_IS_FULL && 0 == flag_is_led_breath_disable)
                                            	JBSET	_flag1,2
                                            	GOTO	_01097_DS_
                                            	JBCLR	_flag1,5
                                            	GOTO	_01097_DS_
                                            	JBCLR	_flag3,0
                                            	GOTO	_01097_DS_
-                                           ;	.line	1335; "MC32P7351.c"	if (pwm_counter < pwm_duty)
+                                           ;	.line	1333; "MC32P7351.c"	if (pwm_counter < pwm_duty)
                                            	MOVAR	_pwm_duty
                                            	RSUBAR	_pwm_counter
                                            	JBCLR	PFLAG,0
                                            	GOTO	_01073_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1337; "MC32P7351.c"	led_state = 1; // LED亮
+                                           ;	.line	1335; "MC32P7351.c"	led_state = 1; // LED亮
                                            	MOVAI	0x01
                                            	MOVRA	_led_state
                                            	GOTO	_01074_DS_
                                            _01073_DS_
-                                           ;	.line	1341; "MC32P7351.c"	led_state = 0; // LED灭
+                                           ;	.line	1339; "MC32P7351.c"	led_state = 0; // LED灭
                                            	CLRR	_led_state
                                            _01074_DS_
-                                           ;	.line	1345; "MC32P7351.c"	pwm_counter++;
+                                           ;	.line	1343; "MC32P7351.c"	pwm_counter++;
                                            	INCR	_pwm_counter
                                            ;;unsigned compare: left < lit(0x64=100), size=1
-                                           ;	.line	1346; "MC32P7351.c"	if (pwm_counter >= PWM_MAX_LEVEL)
+                                           ;	.line	1344; "MC32P7351.c"	if (pwm_counter >= PWM_MAX_LEVEL)
                                            	MOVAI	0x64
                                            	RSUBAR	_pwm_counter
                                            	JBSET	PFLAG,0
                                            	GOTO	_01076_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1348; "MC32P7351.c"	pwm_counter = 0;
+                                           ;	.line	1346; "MC32P7351.c"	pwm_counter = 0;
                                            	CLRR	_pwm_counter
                                            _01076_DS_
-                                           ;	.line	1352; "MC32P7351.c"	breath_counter++;
+                                           ;	.line	1350; "MC32P7351.c"	breath_counter++;
                                            	INCR	_breath_counter
                                            ;;unsigned compare: left < lit(0xC8=200), size=1
-                                           ;	.line	1353; "MC32P7351.c"	if (breath_counter >= BREATH_PERIOD)
+                                           ;	.line	1351; "MC32P7351.c"	if (breath_counter >= BREATH_PERIOD)
                                            	MOVAI	0xc8
                                            	RSUBAR	_breath_counter
                                            	JBSET	PFLAG,0
                                            	GOTO	_01086_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1355; "MC32P7351.c"	breath_counter = 0;
+                                           ;	.line	1353; "MC32P7351.c"	breath_counter = 0;
                                            	CLRR	_breath_counter
-                                           ;	.line	1358; "MC32P7351.c"	if (breath_direction == 0)
+                                           ;	.line	1356; "MC32P7351.c"	if (breath_direction == 0)
                                            	MOVAI	0x00
                                            	ORAR	_breath_direction
                                            	JBSET	PFLAG,2
                                            	GOTO	_01083_DS_
-                                           ;	.line	1361; "MC32P7351.c"	pwm_duty++;
+                                           ;	.line	1359; "MC32P7351.c"	pwm_duty++;
                                            	INCR	_pwm_duty
                                            ;;unsigned compare: left < lit(0x64=100), size=1
-                                           ;	.line	1362; "MC32P7351.c"	if (pwm_duty >= PWM_MAX_LEVEL)
+                                           ;	.line	1360; "MC32P7351.c"	if (pwm_duty >= PWM_MAX_LEVEL)
                                            	MOVAI	0x64
                                            	RSUBAR	_pwm_duty
                                            	JBSET	PFLAG,0
                                            	GOTO	_01086_DS_
                                            ;;genSkipc:3291: created from rifx:013B5EFC
-                                           ;	.line	1364; "MC32P7351.c"	pwm_duty = PWM_MAX_LEVEL;
+                                           ;	.line	1362; "MC32P7351.c"	pwm_duty = PWM_MAX_LEVEL;
                                            	MOVAI	0x64
                                            	MOVRA	_pwm_duty
-                                           ;	.line	1365; "MC32P7351.c"	breath_direction = 1; // 切换到渐暗
+                                           ;	.line	1363; "MC32P7351.c"	breath_direction = 1; // 切换到渐暗
                                            	MOVAI	0x01
                                            	MOVRA	_breath_direction
                                            	GOTO	_01086_DS_
                                            _01083_DS_
-                                           ;	.line	1371; "MC32P7351.c"	if (pwm_duty > 0)
+                                           ;	.line	1369; "MC32P7351.c"	if (pwm_duty > 0)
                                            	MOVAI	0x00
                                            	ORAR	_pwm_duty
                                            	JBCLR	PFLAG,2
                                            	GOTO	_01080_DS_
-                                           ;	.line	1373; "MC32P7351.c"	pwm_duty--;
+                                           ;	.line	1371; "MC32P7351.c"	pwm_duty--;
                                            	DECR	_pwm_duty
                                            	GOTO	_01086_DS_
                                            _01080_DS_
-                                           ;	.line	1377; "MC32P7351.c"	pwm_duty = 0;
+                                           ;	.line	1375; "MC32P7351.c"	pwm_duty = 0;
                                            	CLRR	_pwm_duty
-                                           ;	.line	1378; "MC32P7351.c"	breath_direction = 0; // 切换到渐亮
+                                           ;	.line	1376; "MC32P7351.c"	breath_direction = 0; // 切换到渐亮
                                            	CLRR	_breath_direction
                                            _01086_DS_
-                                           ;	.line	1385; "MC32P7351.c"	if (led_state)
+                                           ;	.line	1383; "MC32P7351.c"	if (led_state)
                                            	MOVAI	0x00
                                            	ORAR	_led_state
                                            	JBCLR	PFLAG,2
                                            	GOTO	_01090_DS_
-                                           ;	.line	1388; "MC32P7351.c"	LED_RED_ON();
+                                           ;	.line	1386; "MC32P7351.c"	LED_RED_ON();
                                            	BCLR	_IOP1bits,4
                                            	GOTO	_01097_DS_
                                            _01090_DS_
-                                           ;	.line	1393; "MC32P7351.c"	LED_RED_OFF();
+                                           ;	.line	1391; "MC32P7351.c"	LED_RED_OFF();
                                            	BSET	_IOP1bits,4
                                            _01097_DS_
-                                           ;	.line	1397; "MC32P7351.c"	T3IF = 0;
+                                           ;	.line	1395; "MC32P7351.c"	T3IF = 0;
                                            	BCLR	_INTFbits,7
                                            _01101_DS_
-                                           ;	.line	1405; "MC32P7351.c"	__endasm;
+                                           ;	.line	1403; "MC32P7351.c"	__endasm;
                                            	;
                                            	swapar	_statusbuf;
                                            	movra	_PFLAG;
@@ -4378,7 +4378,7 @@ Address  Value    Disassembly              Source
                                            	swapar	_abuf;
                                            	
                                            END_OF_INTERRUPT
-                                           ;	.line	1406; "MC32P7351.c"	}
+                                           ;	.line	1404; "MC32P7351.c"	}
                                            	RETIE	
                                            
                                            ;--------------------------------------------------------
@@ -5274,14 +5274,14 @@ Address  Value    Disassembly              Source
                                            	INCR	_i
                                            	GOTO	_00891_DS_
                                            _00873_DS_
-                                           ;	.line	1169; "MC32P7351.c"	low_power_scan_handle();
+                                           ;	.line	1169; "MC32P7351.c"	low_power_scan_handle(); // 低功耗
                                            	CALL	_low_power_scan_handle
-                                           ;	.line	1176; "MC32P7351.c"	__endasm;
+                                           ;	.line	1174; "MC32P7351.c"	__endasm;
                                            	;
                                            	CLRWDT;
                                            	
                                            	GOTO	_00875_DS_
-                                           ;	.line	1179; "MC32P7351.c"	}
+                                           ;	.line	1177; "MC32P7351.c"	}
                                            	RETURN	
                                            ; exit point of _main
                                            

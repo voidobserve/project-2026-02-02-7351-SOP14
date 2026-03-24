@@ -1166,9 +1166,7 @@ void main(void)
             }
         }
 
-        low_power_scan_handle();
-
-        // P10D = 0; // 测试一次循环所需的时间
+        low_power_scan_handle(); // 低功耗
 
 #endif
         __asm;
