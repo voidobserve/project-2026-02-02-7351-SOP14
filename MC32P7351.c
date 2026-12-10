@@ -80,7 +80,7 @@ static volatile uint8_t tick_count_1ms;          // 100us → 1ms 的分频计�
 static volatile uint8_t key_scan_count;          // 按键扫描分频（1ms → 10ms）：ISR 读写
 static volatile uint16_t low_battery_count;      // 低电量报警连续确认（单位：ms）：ISR 读写
 static volatile uint16_t shutdown_confirm_count; // 低压关机连续确认（单位：ms）：ISR 读写
-/* 低电量报警闪灯：红灯 200ms 亮 / 200ms 灭，由 ISR 的 1ms 节拍定时（主循环不阻塞） */
+// 低电量报警闪灯：红灯 200ms 亮 / 200ms 灭，由 ISR 的 1ms 节拍定时（主循环不阻塞）
 static volatile uint8_t low_battery_blink_count; // 闪灯半周期计数（单位：ms，计到 200 翻转）：ISR 读写
 
 /**
@@ -313,7 +313,7 @@ void system_init(void)
         // T2LOAD = 255; //
         T2DATA = 0;
         PWM2EC = 0; // 禁止PWM输出
-        // PWM2EC = 1;	 // 使能PWM输出
+        // PWM2EC = 1;     // 使能PWM输出
         T2EN = 1;
     }
 
@@ -1079,8 +1079,8 @@ void main(void)
 
             // charger_adc_value 改成了 adc_initial_charging_val，只使用刚插入充电头时对应的ad值来代入公式：
             // charge_pwm_target_value = charge_pwm_max_value -
-            //     ((uint32_t)adc_initial_charging_val * charge_pwm_max_value * CHARGE_PWM_DIV_NUM / CHARGE_PWM_DIV_DEN) /
-            //             battery_comp_adc_value;
+            //     ((uint32_t)adc_initial_charging_val * charge_pwm_max_value *
+            //      CHARGE_PWM_DIV_NUM / CHARGE_PWM_DIV_DEN) / battery_comp_adc_value;
 
             if (charge_pwm_target_value >= charge_pwm_max_value) {
                 // 如果PWM占空比对应的值 大于 最大占空比对应的值，说明计算溢出（可能是电池电压过小），按0处理

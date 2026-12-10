@@ -26,27 +26,6 @@ typedef unsigned int uint16_t;  // 16 位无符号
 typedef unsigned long uint32_t; // 32 位无符号
 
 /* ===================================================
- * 位操作常量
- * =================================================== */
-#define DEF_SET_BIT0 0x01
-#define DEF_SET_BIT1 0x02
-#define DEF_SET_BIT2 0x04
-#define DEF_SET_BIT3 0x08
-#define DEF_SET_BIT4 0x10
-#define DEF_SET_BIT5 0x20
-#define DEF_SET_BIT6 0x40
-#define DEF_SET_BIT7 0x80
-
-#define DEF_CLR_BIT0 0xFE
-#define DEF_CLR_BIT1 0xFD
-#define DEF_CLR_BIT2 0xFB
-#define DEF_CLR_BIT3 0xF7
-#define DEF_CLR_BIT4 0xEF
-#define DEF_CLR_BIT5 0xDF
-#define DEF_CLR_BIT6 0xBF
-#define DEF_CLR_BIT7 0x7F
-
-/* ===================================================
  * 芯片 / 仿真板选择（当前：真实 7351）
  * USE_7351_CHIP  ：真实 7351，ADC 结果不做补偿（当前配置）
  * USE_7361_CHIP  ：用 7361 芯片调试，ADC 结果补偿 +14
@@ -112,11 +91,11 @@ typedef unsigned long uint32_t; // 32 位无符号
 #else
 
 #define ADCDETECT_BAT_FULL      (2098)
-// #define ADCDETECT_BAT_FULL (2083)	   // 充电时，检测电池是否充满电的adc值 充电时电池电压+压差==8.40V,实际充到电池实际的电压在8.24V认为满电
-// #define ADCDETECT_BAT_FULL (2112)	   // 充电时，检测电池是否充满电的adc值 8.58V (8.42还未检测充满，用电源来模拟--是在8.6V左右检测到充满)
-// #define ADCDETECT_BAT_FULL (2075)	   // 充电时，检测电池是否充满电的adc值 8.44V（直接用分压系数来算是8.427845），实际是充到8.28V后，认为满电
+// #define ADCDETECT_BAT_FULL (2083)       // 充电时，检测电池是否充满电的adc值 充电时电池电压+压差==8.40V,实际充到电池实际的电压在8.24V认为满电
+// #define ADCDETECT_BAT_FULL (2112)       // 充电时，检测电池是否充满电的adc值 8.58V (8.42还未检测充满，用电源来模拟--是在8.6V左右检测到充满)
+// #define ADCDETECT_BAT_FULL (2075)       // 充电时，检测电池是否充满电的adc值 8.44V（直接用分压系数来算是8.427845），实际是充到8.28V后，认为满电
 #define ADCDETECT_BAT_WILL_FULL (1958) // 电池将要满电的adc值
-// #define ADCDETECT_BAT_EMPTY 1352	   // 电池为空，那么充电时只有充电的电压（5.5V电池电压）
+// #define ADCDETECT_BAT_EMPTY 1352       // 电池为空，那么充电时只有充电的电压（5.5V电池电压）
 
 // #define ADCVAL_REF_BAT_6_7_V 1647 // 电池电压6.7V对应的ad值
 // #define ADCVAL_REF_BAT_6_4_V 1573 // 电池电压6.4V对应的ad值
@@ -152,9 +131,9 @@ typedef unsigned long uint32_t; // 32 位无符号
 // #define TMP_BAT_VAL_FIX 55 // 额外固定增益
 
 /*
-	充电时电池电压 ad 与未充电时电池电压 ad 的差值（ADC_BAT_DIFF_VAL 的标定说明）：
-	检测电池电压 1M上拉、470K下拉，分压系数 == 470K / (470K + 1M) ≈ 0.31972789115646；
-	内部 3V 参考、12 位精度（0~4096）时，1 单位 ad 值 ≈ 0.0022907663 V 电池电压。
+    充电时电池电压 ad 与未充电时电池电压 ad 的差值（ADC_BAT_DIFF_VAL 的标定说明）：
+    检测电池电压 1M上拉、470K下拉，分压系数 == 470K / (470K + 1M) ≈ 0.31972789115646；
+    内部 3V 参考、12 位精度（0~4096）时，1 单位 ad 值 ≈ 0.0022907663 V 电池电压。
 */
 // #define ADC_BAT_DIFF_VAL (55) // 测得充电时 xxA
 // #define ADC_BAT_DIFF_VAL (65) //
@@ -250,7 +229,7 @@ enum
 #define KEY_FILTER_TIMES (3) // 消抖次数：3 × KEY_SCAN_PERIOD_MS(10ms) = 30ms
 
 #define KEY_LONG_TICKS        (96) // 长按判定拍数（96+4 拍 ≈ 1.00s；须 > WAKE_KEY_PRESET_TICKS）
-#define WAKE_KEY_PRESET_TICKS (60) // 低功耗被按键唤醒时预置的按住拍数（抵扣 WDT 约 1s 的唤醒等待）
+#define WAKE_KEY_PRESET_TICKS (60) // 按键唤醒时预置的按住拍数：600ms 预置 + 醒来后再按 360ms ≈ 1s 有效按住
 
 #define PENDING_PRESS_MAX_COUNT (5) // 换向死区内最多排队 5 次短按（1s 死区里人手最多按 3~4 下）
 
@@ -321,15 +300,6 @@ enum
     GEAR_1 = 1,
     GEAR_2,
     GEAR_3,
-};
-
-// 定义按键的状态
-enum
-{
-    KEY_NONE = 0,
-    KEY_HEAT_PRESS,   // 控制加热的按键按下
-    KEY_CHANGE_PRESS, // 控制模式的按键按下
-    KEY_POWER_PRESS,  // 电源按键按下
 };
 
 /* ===================================================
@@ -405,7 +375,7 @@ typedef union
 // 电机方向 / 按键门槛位（motor_flags）
 #define is_motor_reverse     motor_flags.bits.bit0 // 电机当前方向：0 = 正转(PWM0/P16)，1 = 反转(PWM1/P17)
 #define motor_target_reverse motor_flags.bits.bit1 // 换向倒计时结束后要打开的方向（0 = 正转，1 = 反转）
-#define is_low_battery       motor_flags.bits.bit2 // 是否检测到低电量（主循环闪灯提示）
+#define is_low_battery       motor_flags.bits.bit2 // 是否检测到低电量（T3 ISR 里做红灯 200ms 闪烁提示）
 #define is_key_released      motor_flags.bits.bit3 // 是否见过按键松开（防止 P11 一直为高时误开机）
 
 // 低电 / 关机位（power_flags）
