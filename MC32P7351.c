@@ -19,8 +19,7 @@
 ;  ***********************************************/
 void CLR_RAM(void)
 {
-    for (FSR0 = 0; FSR0 < 0xff; FSR0++)
-    {
+    for (FSR0 = 0; FSR0 < 0xff; FSR0++) {
         INDF0 = 0x00;
     }
     FSR0 = 0xFF;
@@ -51,8 +50,7 @@ void adc_config(void)
 void adc_sel_pin(u8 adc_pin)
 {
     // 根据传参，切换成对应的通道
-    switch (adc_pin)
-    {
+    switch (adc_pin) {
     case ADC_PIN_P00_AN0:      // 检测是否有充电的引脚
         ADCR0 &= ~(0x0F << 4); // 清空寄存器的通道选择位
         // 清空后的通道就是 AIN0--P00
@@ -82,8 +80,7 @@ u16 adc_get_val(void)
     u16 g_adcmin = 0xFFFF;
 
     // 采集20次，去掉前两次采样，再去掉一个最大值和一个最小值，再取平均值
-    for (i = 0; i < 20; i++)
-    {
+    for (i = 0; i < 20; i++) {
         ADEOC = 0; // 清除ADC转换完成标志位，启动AD转换
         while (!ADEOC)
             ;                // 等待转换完成
@@ -103,10 +100,8 @@ u16 adc_get_val(void)
 
 // 用7361仿真板进行调试时，这里采集到的ad值要加上193，才接近7351芯片采集到的ad值
 #ifdef USE_7361_BOARD
-    for (i = 0; i < 193; i++)
-    {
-        if (g_temp_value < 4095)
-        {
+    for (i = 0; i < 193; i++) {
+        if (g_temp_value < 4095) {
             g_temp_value++;
         }
     }
@@ -114,10 +109,8 @@ u16 adc_get_val(void)
 
 #ifdef USE_7361_CHIP
     // 用7361芯片进行调试时，采集到的ad值只需要加上 14，便接近7351芯片采集到的ad值
-    for (i = 0; i < 14; i++)
-    {
-        if (g_temp_value < 4095)
-        {
+    for (i = 0; i < 14; i++) {
+        if (g_temp_value < 4095) {
             g_temp_value++;
         }
     }
@@ -253,22 +246,18 @@ void key_scan(void)
     if (1 == KEY_MODE_PIN) // 高电平表示按键按下
     {
         cur_key_id = KEY_ID_MODE;
-    }
-    else
-    {
+    } else {
         flag_key_released = 1; // 见过一次松开，才允许开始累计按下时间（防止 P11 一直为高时误开机）
     }
 
-    if (cur_key_id != key_filter_id)
-    {
+    if (cur_key_id != key_filter_id) {
         // 如果有按键按下/松开
         key_filter_cnt = 0;
         key_filter_id = cur_key_id;
         return;
     }
 
-    if (key_filter_cnt < KEY_FILTER_TIMES)
-    {
+    if (key_filter_cnt < KEY_FILTER_TIMES) {
         // 如果检测到相同的按键按下/松开
         // 防止计数溢出
         key_filter_cnt++;
@@ -276,21 +265,16 @@ void key_scan(void)
     }
 
     // 滤波/消抖完成后，执行到这里
-    if (cur_key_id != key_last_id)
-    {
-        if (KEY_ID_NONE == cur_key_id)
-        {
+    if (cur_key_id != key_last_id) {
+        if (KEY_ID_NONE == cur_key_id) {
             // 按键松开：没发过长按的，按短按处理；已经发过长按的不再补发
-            if (0 == key_long_sent && KEY_ID_MODE == key_last_id)
-            {
+            if (0 == key_long_sent && KEY_ID_MODE == key_last_id) {
                 key_event = KEY_EVENT_MODE_PRESS;
             }
 
             key_long_sent = 0;
             key_press_cnt = 0;
-        }
-        else if (KEY_ID_MODE == cur_key_id)
-        {
+        } else if (KEY_ID_MODE == cur_key_id) {
             // 新的按下：从 0 开始累计按住时间
             key_press_cnt = 0;
             key_long_sent = 0;
@@ -300,16 +284,13 @@ void key_scan(void)
         return;
     }
 
-    if (KEY_ID_MODE == cur_key_id && flag_key_released)
-    {
+    if (KEY_ID_MODE == cur_key_id && flag_key_released) {
         // 按住不放：累计按住时间，到阈值就发长按事件
-        if (key_press_cnt < KEY_LONG_TICKS)
-        {
+        if (key_press_cnt < KEY_LONG_TICKS) {
             key_press_cnt++;
         }
 
-        if (key_press_cnt >= KEY_LONG_TICKS && 0 == key_long_sent)
-        {
+        if (key_press_cnt >= KEY_LONG_TICKS && 0 == key_long_sent) {
             key_long_sent = 1;
             key_event = KEY_EVENT_MODE_HOLD;
         }
@@ -324,7 +305,7 @@ void device_shutdown(void)
     SYS_ENTER_CRITICAL_SECTION();
     dir_delay = 0;
     turn_dir_ms_cnt = 0;
-    pending_key = KEY_EVENT_NONE;	   // 丢掉挂起的按键事件，避免关机后又被它重新开机
+    pending_key = KEY_EVENT_NONE; // 丢掉挂起的按键事件，避免关机后又被它重新开机
     pending_press_cnt = 0;
     key_event = KEY_EVENT_NONE;
     SYS_EXIT_CRITICAL_SECTION();
@@ -384,18 +365,14 @@ void key_event_handle(void)
     // 关中断把中断里产生的事件搬进“待处理”变量（读+清一步完成，避免漏事件/被覆盖）
     SYS_ENTER_CRITICAL_SECTION();
     evt = key_event;
-    if (KEY_EVENT_NONE != evt)
-    {
-        if (KEY_EVENT_MODE_PRESS == evt)
-        {
+    if (KEY_EVENT_NONE != evt) {
+        if (KEY_EVENT_MODE_PRESS == evt) {
             // 短按排进计数里：换向死区内连按两下时两下都要算，不能只留最后一个
             if (pending_press_cnt < 5) // 上限 5 下，防止异常情况下计数溢出
             {
                 pending_press_cnt++;
             }
-        }
-        else
-        {
+        } else {
             pending_key = evt; // 长按最多排一个
         }
 
@@ -406,53 +383,39 @@ void key_event_handle(void)
 
     // 换向倒计时没走完：按键先排队，等目标那一路 PWM 打开后再处理
     // （原程序在这里会把换挡状态清掉，导致两路 PWM 永久关闭 —— “假关机”的根）
-    if (delay)
-    {
+    if (delay) {
         return;
     }
 
-    if (KEY_EVENT_NONE == pending_key && 0 == pending_press_cnt)
-    {
+    if (KEY_EVENT_NONE == pending_key && 0 == pending_press_cnt) {
         return;
     }
 
     SYS_ENTER_CRITICAL_SECTION();
-    if (KEY_EVENT_NONE != pending_key)
-    {
+    if (KEY_EVENT_NONE != pending_key) {
         evt = pending_key;
         pending_key = KEY_EVENT_NONE;
-    }
-    else
-    {
+    } else {
         pending_press_cnt--;
         evt = KEY_EVENT_MODE_PRESS;
     }
     turn_dir_ms_cnt = 0; // 重置切换方向的计数
     SYS_EXIT_CRITICAL_SECTION();
 
-    if (FLAG_IS_DEVICE_OPEN)
-    {
+    if (FLAG_IS_DEVICE_OPEN) {
         // 设备已经在运行：短按/长按都是“切挡”，功能和原程序一致
-        if (GEAR_1 == gear)
-        {
+        if (GEAR_1 == gear) {
             gear = GEAR_2;
             motor_dir_switch(!flag_motor_is_rev); // 切到 2 挡：停 1s 后反向
-        }
-        else if (GEAR_2 == gear)
-        {
+        } else if (GEAR_2 == gear) {
             gear = GEAR_3;
             HEATING_OFF(); // 切到 3 挡：关加热
-        }
-        else
-        {
+        } else {
             device_shutdown(); // 3 挡再按一下：关机
         }
-    }
-    else
-    {
+    } else {
         // 设备没有在运行：只有长按才开机（短按无动作，和原程序一致）
-        if (KEY_EVENT_MODE_HOLD == evt && 0 == FLAG_IS_IN_CHARGING)
-        {
+        if (KEY_EVENT_MODE_HOLD == evt && 0 == FLAG_IS_IN_CHARGING) {
             device_power_on();
         }
     }
@@ -471,16 +434,13 @@ void adc_scan_handle(void)
     {
         adc_val = adc_get_val();
 
-        if (i == 0)
-        {
+        if (i == 0) {
             adc_bat_val = adc_val;
         }
 
-        if (FLAG_IS_IN_CHARGING)
-        {
+        if (FLAG_IS_IN_CHARGING) {
             // 如果检测到充满电（可能触发了电池保护板的过充保护），直接输出较低的PWM
-            if (adc_val >= ADCDETECT_BAT_FULL + ADCDETECT_BAT_NULL_EX)
-            {
+            if (adc_val >= ADCDETECT_BAT_FULL + ADCDETECT_BAT_NULL_EX) {
                 // T2DATA = 10; // 触发过充保护后会一直进入这里，充电电流维持在0.03不变，此时电池两端电压在12-13V
                 T2DATA = 0;
                 over_charging_cnt++;
@@ -489,14 +449,14 @@ void adc_scan_handle(void)
             if (adc_val >= ADCDETECT_BAT_FULL) // 检测电池是否满电
             {
                 cnt++;
-            }
-            else if (adc_val < ADCDETECT_BAT_WILL_FULL) // 检测是否要快速充电
+            } else if (adc_val < ADCDETECT_BAT_WILL_FULL) // 检测是否要快速充电
             {
                 need_charge_cnt++;
             }
 
             // if (charge_time_cnt >= ((u32)3 * 10 * 1000) && 0 == flag_is_led_breath_disable) // TEST ONLY   30 s
-            if (charge_time_cnt >= ((u32)3 * 60 * 60 * 1000 + (u32)7 * 60 * 1000) && 0 == flag_is_led_breath_disable) // 3h7min
+            if (charge_time_cnt >= ((u32)3 * 60 * 60 * 1000 + (u32)7 * 60 * 1000) &&
+                0 == flag_is_led_breath_disable) // 3h7min
             {
                 // 如果充电已经累计了一定时间
                 flag_is_led_breath_disable = 1;       // 不使能充电时的呼吸灯
@@ -505,8 +465,7 @@ void adc_scan_handle(void)
                 LED_GREEN_ON();                       // 点亮绿灯，表示充满电
             }
 
-            if (cnt >= 8 || over_charging_cnt >= 8)
-            {
+            if (cnt >= 8 || over_charging_cnt >= 8) {
                 // 如果在充电时，电池之前需要充电，现在检测到充满电
                 full_charge_cnt++;
                 if (full_charge_cnt >= 100 || over_charging_cnt >= 8) // 5.5s或者是连续触发了若干次过充保护
@@ -523,9 +482,7 @@ void adc_scan_handle(void)
                     LED_GREEN_ON(); // 点亮绿灯，表示充满电
                     break;
                 }
-            }
-            else if (need_charge_cnt >= 8)
-            {
+            } else if (need_charge_cnt >= 8) {
                 // 如果在充电，且电池需要充电（电池电量小于 ADCDETECT_BAT_WILL_FULL，电池将要满电的电压）
                 // 根据当前的电池电压来决定要输出多大的PWM，电池电压越小，PWM占空比也要小，否则充电电流会过大
                 // LED_FULL_CHARGE_OFF(); // 关闭充满电的指示灯
@@ -537,13 +494,11 @@ void adc_scan_handle(void)
         else // 如果未在充电，检测电池是否需要充电
         {
             // if (adc_val <= ADCDETECT_BAT_FULL - 130)
-            if (adc_val <= ADCDETECT_BAT_FULL - ((ADCDETECT_BAT_FULL - ADCDETECT_BAT_WILL_FULL) / 2))
-            {
+            if (adc_val <= ADCDETECT_BAT_FULL - ((ADCDETECT_BAT_FULL - ADCDETECT_BAT_WILL_FULL) / 2)) {
                 cnt++;
             }
 
-            if (cnt >= 8)
-            {
+            if (cnt >= 8) {
                 // 如果未在充电，且电池需要充电（电池电量小于 满电-死区电量 ）
                 FLAG_BAT_IS_NEED_CHARGE = 1;
                 FLAG_BAT_IS_FULL = 0;
@@ -559,26 +514,19 @@ void adc_scan_handle(void)
                 open_ms = shut_down_ms_cnt;
                 SYS_EXIT_CRITICAL_SECTION();
 
-                if (FLAG_IS_DEVICE_OPEN && open_ms >= OPEN_BLANK_MS)
-                {
+                if (FLAG_IS_DEVICE_OPEN && open_ms >= OPEN_BLANK_MS) {
                     if (adc_val < SHUT_DOWN_AD_VAL) /* 采集到的ad值小于关机对应的ad值 */
                     {
                         flag_tim_scan_maybe_shut_down = 1;
-                    }
-                    else if (adc_val < LOW_BATTERY_AD_VAL)
-                    {
+                    } else if (adc_val < LOW_BATTERY_AD_VAL) {
                         // 检测电池是否处于低电量：
                         flag_maybe_low_battery = 1;
                         flag_tim_scan_maybe_shut_down = 0;
-                    }
-                    else
-                    {
+                    } else {
                         flag_maybe_low_battery = 0;
                         flag_tim_scan_maybe_shut_down = 0;
                     }
-                }
-                else
-                {
+                } else {
                     // 设备没开 / 还在开机屏蔽期内：两个标志都清掉
                     flag_maybe_low_battery = 0;
                     flag_tim_scan_maybe_shut_down = 0;
@@ -586,8 +534,7 @@ void adc_scan_handle(void)
             }
 
             // 如果真的到了关机对应的电压
-            if (flag_is_needed_shut_down && FLAG_IS_DEVICE_OPEN)
-            {
+            if (flag_is_needed_shut_down && FLAG_IS_DEVICE_OPEN) {
                 flag_is_needed_shut_down = 0;
                 device_shutdown();
             }
@@ -598,30 +545,23 @@ void adc_scan_handle(void)
 
     cnt = 0;
     adc_sel_pin(ADC_PIN_P00_AN0); // 切换到检测充电的电压检测引脚(检测到的充电电压 == USB-C口电压 / 2)
-    for (i = 0; i < 10; i++)
-    {
+    for (i = 0; i < 10; i++) {
         adc_val = adc_get_val();
 
-        if (adc_charging_val != 0)
-        {
+        if (adc_charging_val != 0) {
             adc_charging_val += adc_val;
             adc_charging_val /= 2;
-        }
-        else
-        {
+        } else {
             adc_charging_val += adc_val;
         }
 
-        if (FLAG_IS_IN_CHARGING)
-        {
+        if (FLAG_IS_IN_CHARGING) {
             // 如果正在充电，检测是否拔出了充电线
-            if (adc_val < ADCDETECT_CHARING_THRESHOLD)
-            {
+            if (adc_val < ADCDETECT_CHARING_THRESHOLD) {
                 cnt++;
             }
 
-            if (cnt >= 8)
-            {
+            if (cnt >= 8) {
                 // 如果在充电时，检测到拔出了充电线
                 FLAG_IS_IN_CHARGING = 0;
                 LED_GREEN_OFF();
@@ -633,27 +573,20 @@ void adc_scan_handle(void)
                 break;
             } // if (cnt >= 8)
 
-            if (0 == FLAG_IS_DEVICE_OPEN)
-            { // 如果设备未开启
+            if (0 == FLAG_IS_DEVICE_OPEN) { // 如果设备未开启
 
-                if (0 == FLAG_BAT_IS_FULL &&
-                    0 == flag_is_bat_nearly_fully_charged)
-                {
+                if (0 == FLAG_BAT_IS_FULL && 0 == flag_is_bat_nearly_fully_charged) {
                     // 如果未满电 或者是 没有接近满电
                     LED_GREEN_OFF(); // 关闭满电指示灯
                 }
             }
-        }
-        else
-        {
+        } else {
             // 如果不在充电，检测是否插入了充电线
-            if (adc_val >= ADCDETECT_CHARING_THRESHOLD)
-            {
+            if (adc_val >= ADCDETECT_CHARING_THRESHOLD) {
                 cnt++;
             }
 
-            if (cnt >= 8)
-            {
+            if (cnt >= 8) {
                 // 确认是插入充电线后，无论处于什么状态，都变为关机状态
                 full_charge_cnt = 0;
                 over_charging_cnt = 0;
@@ -683,20 +616,16 @@ void turn_dir_scan_handle(void)
 
     // 只有“设备开着、没在换向、而且电机确实有一路在输出”才允许换向；
     // 否则只清计数、绝不主动打开 PWM（原程序在“两路都关”时会把电机重新开起来）
-    if (FLAG_IS_DEVICE_OPEN && 0 == delay && (PWM0EC || PWM1EC))
-    {
+    if (FLAG_IS_DEVICE_OPEN && 0 == delay && (PWM0EC || PWM1EC)) {
         // 设备运行时，才开始计时并判断是否要转向
-        if (cnt >= ((u32)60 * 1000))
-        {
+        if (cnt >= ((u32)60 * 1000)) {
             motor_dir_switch(!flag_motor_is_rev); // 到点换向：先停 DIR_SWITCH_DELAY_MS，再开另一路
 
             SYS_ENTER_CRITICAL_SECTION();
             turn_dir_ms_cnt = 0;
             SYS_EXIT_CRITICAL_SECTION();
         }
-    }
-    else
-    {
+    } else {
         // 设备未运行 / 正在换向 / 电机没有输出：清空计数值
         SYS_ENTER_CRITICAL_SECTION();
         turn_dir_ms_cnt = 0;
@@ -709,21 +638,17 @@ void shutdown_scan_handle(void)
 {
     uint32_t cnt;
 
-    if (FLAG_IS_DEVICE_OPEN)
-    {
+    if (FLAG_IS_DEVICE_OPEN) {
         // 如果设备开启，开始计时，15min后自动关机
         SYS_ENTER_CRITICAL_SECTION();
         cnt = shut_down_ms_cnt;
         SYS_EXIT_CRITICAL_SECTION();
 
-        if (cnt >= ((u32)15 * 60 * 1000))
-        {
+        if (cnt >= ((u32)15 * 60 * 1000)) {
             // 如果超过了15min，关机
             device_shutdown();
         }
-    }
-    else
-    {
+    } else {
         // 如果设备未开启，清空计时
         SYS_ENTER_CRITICAL_SECTION();
         shut_down_ms_cnt = 0;
@@ -736,8 +661,7 @@ void key_wake_state_init(void)
 {
     SYS_ENTER_CRITICAL_SECTION();
 
-    if (1 == P11D)
-    {
+    if (1 == P11D) {
         // 按键唤醒：预置 60 拍（600ms），抵扣 WDT 的约 1s 唤醒等待
         key_press_cnt = WAKE_KEY_PRESET_TICKS;
         key_long_sent = 0;
@@ -745,9 +669,7 @@ void key_wake_state_init(void)
         key_filter_id = KEY_ID_MODE;
         key_filter_cnt = KEY_FILTER_TIMES;
         flag_key_released = 1;
-    }
-    else
-    {
+    } else {
         // 不是按键唤醒（例如插了充电器）：按键状态按“松开”初始化
         key_press_cnt = 0;
         key_long_sent = 0;
@@ -780,7 +702,7 @@ label:
     PWM1EC = 0;
     PWM2EC = 0;
     T2DATA = 0;
-    ADEN = 0; // 不使能ad
+    ADEN = 0;      // 不使能ad
     dir_delay = 0; // 睡前清掉换向倒计时（这里 GIE 已关，和中断互斥）
 
     LED_RED_OFF();
@@ -810,8 +732,7 @@ label:
     adc_sel_pin(ADC_PIN_P00_AN0);
     adc_val = adc_get_val();
     // 如果按下开机按键/插入充电器，不会满足条件：
-    if (adc_val < ADCDETECT_CHARING_THRESHOLD && P11D == 0)
-    {
+    if (adc_val < ADCDETECT_CHARING_THRESHOLD && P11D == 0) {
         // 如果没有按下开机按键、没有插入充电器
         // 关闭ADC，继续进入休眠：
         // ADEN = 0; //
@@ -833,20 +754,17 @@ void main(void)
     for (i = 0; i < 10; i++)      // 每55ms进入一次，循环内每次间隔约4.8ms
     {
         adc_val = adc_get_val();
-        if (adc_val >= ADCDETECT_BAT_FULL + ADCDETECT_BAT_NULL_EX)
-        {
+        if (adc_val >= ADCDETECT_BAT_FULL + ADCDETECT_BAT_NULL_EX) {
             flag_bat_is_empty = 1;
         }
     }
     PWM2EC = 0; // 关闭控制升压电路的pwm
     T2DATA = 0;
 
-    while (1)
-    {
+    while (1) {
 #if 1
 
-        if (flag_bat_is_empty)
-        {
+        if (flag_bat_is_empty) {
             // 如果电池为空，让对应的LED闪烁
             // LED_CHARGING_PIN = LED_ON;
             LED_RED_ON();
@@ -865,8 +783,7 @@ void main(void)
 
         // 根据电池电压和充电口的电压来调节控制充电的PWM占空比
         // |-- 在充电时检测电池是否为空，如果为空，让绿灯快闪
-        if (FLAG_IS_IN_CHARGING)
-        {
+        if (FLAG_IS_IN_CHARGING) {
             last_pwm_val = T2DATA;      // 读出上一次PWM占空比对应的值
             max_pwm_val = (T2LOAD + 1); // 读出PWM占空比设定的、最大的值
 
@@ -894,32 +811,26 @@ void main(void)
             if (adc_bat_val <= 2837) // 如果检测电池电压小于 6.5V
             {
                 tmp_bat_val += 310;
-            }
-            else if (adc_bat_val <= 3056) // 如果检测电池电压小于 7.0V
+            } else if (adc_bat_val <= 3056) // 如果检测电池电压小于 7.0V
             {
                 // tmp_bat_val += 250; // 0.8-0.9A
                 tmp_bat_val += 290;
-            }
-            else if (adc_bat_val <= 3188) // 如果检测电池电压小于 7.3V
+            } else if (adc_bat_val <= 3188) // 如果检测电池电压小于 7.3V
             {
                 // tmp_bat_val += 120; // 1.05A
-                tmp_bat_val += 250; //
-            }
-            else if (adc_bat_val <= 3326) // 如果检测电池电压小于 7.62V
+                tmp_bat_val += 250;         //
+            } else if (adc_bat_val <= 3326) // 如果检测电池电压小于 7.62V
             {
                 tmp_bat_val += 200;
-            }
-            else // 如果在充电时检测到电池电压大于
+            } else // 如果在充电时检测到电池电压大于
             {
                 tmp_bat_val -= ((u32)adc_bat_val * 157 / 1000 - 522);
             }
 
             {
                 u8 i;
-                for (i = 0; i < 50; i++)
-                {
-                    if (tmp_bat_val > 2)
-                    {
+                for (i = 0; i < 50; i++) {
+                    if (tmp_bat_val > 2) {
                         tmp_bat_val--;
                     }
                 }
@@ -931,8 +842,7 @@ void main(void)
                 u16 i;
                 for (i = 0; i < 260; i++) // 会在800mA以上，800mA附近±100mA
                 {
-                    if (tmp_bat_val > 2)
-                    {
+                    if (tmp_bat_val > 2) {
                         tmp_bat_val--;
                     }
                 }
@@ -972,8 +882,7 @@ void main(void)
             // adc_charging_val 改成了 adc_initial_charging_val，只使用刚插入充电头时对应的ad值来代入公式：
             // tmp_val = max_pwm_val - ((u32)adc_initial_charging_val * max_pwm_val * 94 / 147) / tmp_bat_val;
 
-            if (tmp_val >= max_pwm_val)
-            {
+            if (tmp_val >= max_pwm_val) {
                 // 如果PWM占空比对应的值 大于 最大占空比对应的值，说明计算溢出（可能是电池电压过小），按0处理
                 tmp_val = 0;
             }
@@ -983,8 +892,7 @@ void main(void)
             tmp_val_cnt &= 0x07;
             tmp_val_l[tmp_val_cnt] = (tmp_val_l[tmp_val_cnt] + tmp_val) >> 1;
             tmp_val = 0;
-            for (i = 0; i < 8; i++)
-            {
+            for (i = 0; i < 8; i++) {
                 tmp_val += tmp_val_l[i];
             }
             tmp_val >>= 3;
@@ -997,18 +905,13 @@ void main(void)
                 static u8 cnt;
                 cnt++;
 
-                if (tmp_val > last_pwm_val)
-                {
-                    if ((tmp_val - last_pwm_val) > 2 || cnt >= 10)
-                    {
+                if (tmp_val > last_pwm_val) {
+                    if ((tmp_val - last_pwm_val) > 2 || cnt >= 10) {
                         last_pwm_val++;
                         cnt = 0;
                     }
-                }
-                else if (tmp_val < last_pwm_val)
-                {
-                    if ((last_pwm_val - tmp_val) > 2 || cnt >= 10)
-                    {
+                } else if (tmp_val < last_pwm_val) {
+                    if ((last_pwm_val - tmp_val) > 2 || cnt >= 10) {
                         last_pwm_val--;
                         cnt = 0;
                     }
@@ -1018,21 +921,18 @@ void main(void)
             T2DATA = last_pwm_val;
         }
 
-        if (flag_is_low_battery)
-        {
+        if (flag_is_low_battery) {
             // 工作时检测到低电量
             // LED_CHARGING_ON();
             LED_RED_ON();
-            for (i = 0; i < 20; i++)
-            {
+            for (i = 0; i < 20; i++) {
                 key_event_handle();
                 delay_ms(10);
             }
 
             // LED_CHARGING_OFF();
             LED_RED_OFF();
-            for (i = 0; i < 20; i++)
-            {
+            for (i = 0; i < 20; i++) {
                 key_event_handle();
                 delay_ms(10);
             }
@@ -1067,39 +967,31 @@ void int_isr(void) __interrupt
     //     INT0IF = 0;
     // }
 
-    if (T3IF & T3IE)
-    {
+    if (T3IF & T3IE) {
         {
             static u8 __1ms_cnt = 0;
             __1ms_cnt++;
-            if (__1ms_cnt >= 10)
-            {
+            if (__1ms_cnt >= 10) {
                 __1ms_cnt = 0;
                 // T3 中断本身是 100us，累计 10 次才走到这里，所以下面的节拍是 1ms
                 { // 按键扫描
                     static u8 key_scan_cnt = 0;
                     key_scan_cnt++;
-                    if (key_scan_cnt >= 10)
-                    {
+                    if (key_scan_cnt >= 10) {
                         key_scan_cnt = 0;
                         key_scan();
                     }
                 } // 按键扫描
 
                 { // 换向倒计时：关掉当前那一路后，DIR_SWITCH_DELAY_MS 到点再把目标那一路打开
-                  // 这里不判 FLAG_IS_DEVICE_OPEN：所有关机/开机路径都会先关中断把 dir_delay 清 0
-                    if (dir_delay)
-                    {
+                    // 这里不判 FLAG_IS_DEVICE_OPEN：所有关机/开机路径都会先关中断把 dir_delay 清 0
+                    if (dir_delay) {
                         dir_delay--;
 
-                        if (0 == dir_delay)
-                        {
-                            if (flag_motor_rev_target)
-                            {
+                        if (0 == dir_delay) {
+                            if (flag_motor_rev_target) {
                                 PWM1EC = 1;
-                            }
-                            else
-                            {
+                            } else {
                                 PWM0EC = 1;
                             }
 
@@ -1108,8 +1000,7 @@ void int_isr(void) __interrupt
                     }
                 }
 
-                if (FLAG_IS_DEVICE_OPEN)
-                {
+                if (FLAG_IS_DEVICE_OPEN) {
                     turn_dir_ms_cnt++;  // 会在 turn_dir_scan_handle() 内处理并清零
                     shut_down_ms_cnt++; // 会在 shutdown_scan_handle() 内处理并清零
                 }
@@ -1117,46 +1008,37 @@ void int_isr(void) __interrupt
                 { // 低电量检测
                     static u16 low_bat_cnt = 0;
 
-                    if (flag_maybe_low_battery)
-                    {
+                    if (flag_maybe_low_battery) {
                         low_bat_cnt++;
                         if (low_bat_cnt >= 5000) // xx ms
                         {
                             low_bat_cnt = 0;
                             flag_is_low_battery = 1;
                         }
-                    }
-                    else
-                    {
+                    } else {
                         low_bat_cnt = 0;
                     }
                 } // 低电量检测
 
                 { // 关机电量检测
                     static u16 shut_down_bat_cnt = 0;
-                    if (flag_tim_scan_maybe_shut_down)
-                    {
+                    if (flag_tim_scan_maybe_shut_down) {
                         shut_down_bat_cnt++;
                         if (shut_down_bat_cnt >= SHUT_DOWN_CONFIRM_MS) // 低电压关机确认时间
                         {
                             shut_down_bat_cnt = 0;
                             flag_is_needed_shut_down = 1;
                         }
-                    }
-                    else
-                    {
+                    } else {
                         shut_down_bat_cnt = 0;
                         flag_is_needed_shut_down = 0;
                     }
                 } // 关机电量检测
 
                 { // 充电累计时间计数（3h07min 充满显示用）
-                    if (FLAG_IS_IN_CHARGING)
-                    {
+                    if (FLAG_IS_IN_CHARGING) {
                         charge_time_cnt++;
-                    }
-                    else
-                    {
+                    } else {
                         charge_time_cnt = 0;
                     }
                 } // 充电累计时间计数
@@ -1164,51 +1046,38 @@ void int_isr(void) __interrupt
         }
 
         // 呼吸灯控制：
-        if (FLAG_IS_IN_CHARGING && 0 == FLAG_BAT_IS_FULL && 0 == flag_is_led_breath_disable)
-        {
+        if (FLAG_IS_IN_CHARGING && 0 == FLAG_BAT_IS_FULL && 0 == flag_is_led_breath_disable) {
             // PWM控制
-            if (pwm_counter < pwm_duty)
-            {
+            if (pwm_counter < pwm_duty) {
                 led_state = 1; // LED亮
-            }
-            else
-            {
+            } else {
                 led_state = 0; // LED灭
             }
 
             // PWM周期计数（20级PWM，所以计数到19后归零）
             pwm_counter++;
-            if (pwm_counter >= PWM_MAX_LEVEL)
-            {
+            if (pwm_counter >= PWM_MAX_LEVEL) {
                 pwm_counter = 0;
             }
 
             // 呼吸效果控制（每20ms改变一次亮度）
             breath_counter++;
-            if (breath_counter >= BREATH_PERIOD)
-            {
+            if (breath_counter >= BREATH_PERIOD) {
                 breath_counter = 0;
 
                 // 根据方向调整PWM占空比
-                if (breath_direction == 0)
-                {
+                if (breath_direction == 0) {
                     // 渐亮
                     pwm_duty++;
-                    if (pwm_duty >= PWM_MAX_LEVEL)
-                    {
+                    if (pwm_duty >= PWM_MAX_LEVEL) {
                         pwm_duty = PWM_MAX_LEVEL;
                         breath_direction = 1; // 切换到渐暗
                     }
-                }
-                else
-                {
+                } else {
                     // 渐暗
-                    if (pwm_duty > 0)
-                    {
+                    if (pwm_duty > 0) {
                         pwm_duty--;
-                    }
-                    else
-                    {
+                    } else {
                         pwm_duty = 0;
                         breath_direction = 0; // 切换到渐亮
                     }
@@ -1217,13 +1086,10 @@ void int_isr(void) __interrupt
 
             // 输出LED状态
             // LED_SET(led_state);  // 假设这是控制LED的函数
-            if (led_state)
-            {
+            if (led_state) {
                 // LED_CHARGING_PIN = LED_ON;
                 LED_RED_ON();
-            }
-            else
-            {
+            } else {
                 // LED_CHARGING_PIN = LED_OFF;
                 LED_RED_OFF();
             }
