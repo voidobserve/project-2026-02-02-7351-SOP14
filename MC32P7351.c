@@ -27,68 +27,67 @@
  * 中断与主循环共享的变量一律 volatile；>8 位且会被中断改写的，读写前用临界区。
  * =================================================== */
 
-/* ---------------- 按键 ---------------- */
-volatile uint8_t key_event;       /* 按键事件（KEY_EVENT_*）：key_scan() 在 T3 ISR 写，key_event_process() 读后清 0 */
-volatile uint8_t key_last_id;     /* 上一次消抖确认的键值（KEY_ID_*）：key_scan() 读写，key_wake_state_init() 预置 */
-volatile uint8_t key_debounce_id; /* 消抖中的候选键值（KEY_ID_*）：key_scan() 读写 */
-volatile uint8_t key_debounce_count;  /* 消抖计数（单位：10ms 扫描拍）：key_scan() 读写，到 KEY_FILTER_TIMES 才认 */
-volatile uint8_t key_hold_count;      /* 按住时长（单位：10ms 拍）：key_scan() 累加，key_wake_state_init() 预置 */
-volatile uint8_t key_hold_fired;      /* 本次按下是否已发过长按事件：key_scan() 读写，松开时清 0 */
-volatile uint16_t motor_dir_delay_ms; /* 换向死区倒计时（单位：ms，0 = 不在换向）：主循环写、T3 ISR 递减 */
-volatile uint8_t pending_key_event;   /* 换向期间排队的长按事件（最多 1 个）：key_event_process() 读写 */
-/* 换向期间排队的短按次数（上限 PENDING_PRESS_MAX_COUNT）：key_event_process() 读写 */
+// ---------------- 按键 ----------------
+volatile uint8_t key_event;           // 按键事件（KEY_EVENT_*）：key_scan() 在 T3 ISR 写，key_event_process() 读后清 0
+volatile uint8_t key_last_id;         // 上一次消抖确认的键值（KEY_ID_*）：key_scan() 读写，key_wake_state_init() 预置
+volatile uint8_t key_debounce_id;     // 消抖中的候选键值（KEY_ID_*）：key_scan() 读写
+volatile uint8_t key_debounce_count;  // 消抖计数（单位：10ms 扫描拍）：key_scan() 读写，到 KEY_FILTER_TIMES 才认
+volatile uint8_t key_hold_count;      // 按住时长（单位：10ms 拍）：key_scan() 累加，key_wake_state_init() 预置
+volatile uint8_t key_hold_fired;      // 本次按下是否已发过长按事件：key_scan() 读写，松开时清 0
+volatile uint16_t motor_dir_delay_ms; // 换向死区倒计时（单位：ms，0 = 不在换向）：主循环写、T3 ISR 递减
+volatile uint8_t pending_key_event;   // 换向期间排队的长按事件（最多 1 个）：key_event_process() 读写
+// 换向期间排队的短按次数（上限 PENDING_PRESS_MAX_COUNT）：key_event_process() 读写
 volatile uint8_t pending_press_count;
-volatile uint8_t gear_index; /* 当前挡位（GEAR_1~GEAR_3）：key_event_process() 写，device_power_on() 复位 */
+volatile uint8_t gear_index; // 当前挡位（GEAR_1~GEAR_3）：key_event_process() 写，device_power_on() 复位
 
-/* ---------------- ADC / 计时 ---------------- */
-volatile uint8_t i;                     /* 通用循环计数（多处 for 循环共用，保留原名） */
-volatile uint16_t adc_value;            /* 最近一次 ADC 读数（0 ~ ADC_FULL_SCALE）：adc_read_value() 的返回值写入 */
-volatile uint32_t turn_dir_elapsed_ms;  /* 距上次换向的计时（单位：ms）：T3 ISR 累加，motor_turn_scan_process() 清零 */
-volatile uint32_t run_elapsed_ms;       /* 开机总时长（单位：ms）：T3 ISR 累加，auto_shutdown_scan_process() 判 15min */
-volatile uint32_t battery_adc_value;    /* 电池分压电压的 ADC 值：battery_scan_process() 每轮取第 1 个样本，main() 读 */
-volatile uint16_t charger_adc_value;    /* 充电口电压的 ADC 值（滑动平均）：battery_scan_process() 写，main() 读 */
-volatile uint32_t charge_pwm_max_value; /* 升压 PWM 最大占空比寄存器值（= CHARGE_PWM_PERIOD + 1）：main() 刷新 */
-volatile uint16_t charge_pwm_last_value;   /* 上一次写入 T2DATA 的占空比值：main() 读写 */
-volatile uint16_t charge_pwm_target_value; /* 由电池/充电口电压算出的目标占空比：main() 计算、滤波、限幅 */
-volatile uint16_t charge_pwm_history[CHARGE_PWM_FILTER_LEN]; /* 目标占空比的滑动滤波窗口：main() 读写 */
-volatile uint8_t charge_pwm_history_index;                   /* 滤波窗口下标：main() 读写 */
-volatile uint16_t battery_comp_adc_value;                    /* 电池 ADC 值 + 压差补偿后的值：main() 写，参与升压公式 */
-volatile uint8_t over_charge_count;  /* 连续判到过充保护电压的次数：battery_scan_process() 读写 */
-volatile uint8_t full_charge_count;  /* 判到满电后的连续确认次数：battery_scan_process() 读写 */
-volatile uint32_t charge_elapsed_ms; /* 充电累计时长（单位：ms）：T3 ISR 累加，battery_scan_process() 判 3h07min */
+// ---------------- ADC / 计时 ----------------
+volatile uint8_t i;                        // 通用循环计数（多处 for 循环共用，保留原名）
+volatile uint16_t adc_value;               // 最近一次 ADC 读数（0 ~ ADC_FULL_SCALE）：adc_read_value() 的返回值写入
+volatile uint32_t turn_dir_elapsed_ms;     // 距上次换向的计时（单位：ms）：T3 ISR 累加，motor_turn_scan_process() 清零
+volatile uint32_t run_elapsed_ms;          // 开机总时长（单位：ms）：T3 ISR 累加，auto_shutdown_scan_process() 判 15min
+volatile uint32_t battery_adc_value;       // 电池分压电压的 ADC 值：battery_scan_process() 每轮取第 1 个样本，main() 读
+volatile uint16_t charger_adc_value;       // 充电口电压的 ADC 值（滑动平均）：battery_scan_process() 写，main() 读
+volatile uint32_t charge_pwm_max_value;    // 升压 PWM 最大占空比寄存器值（= CHARGE_PWM_PERIOD + 1）：main() 刷新
+volatile uint16_t charge_pwm_last_value;   // 上一次写入 T2DATA 的占空比值：main() 读写
+volatile uint16_t charge_pwm_target_value; // 由电池/充电口电压算出的目标占空比：main() 计算、滤波、限幅
+volatile uint16_t charge_pwm_history[CHARGE_PWM_FILTER_LEN]; // 目标占空比的滑动滤波窗口：main() 读写
+volatile uint8_t charge_pwm_history_index;                   // 滤波窗口下标：main() 读写
+volatile uint16_t battery_comp_adc_value;                    // 电池 ADC 值 + 压差补偿后的值：main() 写，参与升压公式
+volatile uint8_t over_charge_count;                          // 连续判到过充保护电压的次数：battery_scan_process() 读写
+volatile uint8_t full_charge_count;                          // 判到满电后的连续确认次数：battery_scan_process() 读写
+volatile uint32_t charge_elapsed_ms; // 充电累计时长（单位：ms）：T3 ISR 累加，battery_scan_process() 判 3h07min
 
-/* ---------------- 中断服务程序保存的寄存器 ---------------- */
-/* 名字保持 abuf/statusbuf：timer3_isr() 里的 __asm 直接引用汇编符号 _abuf/_statusbuf */
-uint8_t abuf;      /* 中断入口保存的累加器 A（_abuf） */
-uint8_t statusbuf; /* 中断入口保存的状态寄存器 PFLAG（_statusbuf） */
+// ---------------- 中断服务程序保存的寄存器 ----------------
+// 名字保持 abuf/statusbuf：timer3_isr() 里的 __asm 直接引用汇编符号 _abuf/_statusbuf
+uint8_t abuf;      // 中断入口保存的累加器 A（_abuf）
+uint8_t statusbuf; // 中断入口保存的状态寄存器 PFLAG（_statusbuf）
 
-/* ---------------- 标志位容器 ---------------- */
-volatile bit_flag system_flags; /* 系统开关/充电状态位（is_device_open 等） */
-volatile bit_flag motor_flags;  /* 电机方向/按键松开门槛位（is_motor_reverse 等） */
-volatile bit_flag power_flags;  /* 低电/关机状态位（maybe_low_battery 等） */
+// ---------------- 标志位容器 ----------------
+volatile bit_flag system_flags; // 系统开关/充电状态位（is_device_open 等）
+volatile bit_flag motor_flags;  // 电机方向/按键松开门槛位（is_motor_reverse 等）
+volatile bit_flag power_flags;  // 低电/关机状态位（maybe_low_battery 等）
 
-/* ---------------- 充电指示灯呼吸效果 ---------------- */
-/* 只在 T3 中断里用，所以 static（user.h 里不声明），加 volatile 防止编译器把循环内的读改写优化掉 */
-static volatile uint8_t breath_pwm_duty;     /* 当前呼吸亮度（0 ~ PWM_MAX_LEVEL）：ISR 读写 */
-static volatile uint8_t breath_pwm_counter;  /* 软件 PWM 周期计数（100us 一拍）：ISR 读写 */
-static volatile uint8_t breath_step_counter; /* 呼吸步进计数（每 20ms 走一步）：ISR 读写 */
-static volatile uint8_t breath_direction;    /* 呼吸方向：0 = 渐亮，1 = 渐暗：ISR 读写 */
-static volatile uint8_t breath_led_on;       /* 当前软件 PWM 输出电平（1 = 点亮）：ISR 读写 */
+// ---------------- 充电指示灯呼吸效果 ----------------
+// 只在 T3 中断里用，所以 static（user.h 里不声明），加 volatile 防止编译器把循环内的读改写优化掉
+static volatile uint8_t breath_pwm_duty;     // 当前呼吸亮度（0 ~ PWM_MAX_LEVEL）：ISR 读写
+static volatile uint8_t breath_pwm_counter;  // 软件 PWM 周期计数（100us 一拍）：ISR 读写
+static volatile uint8_t breath_step_counter; // 呼吸步进计数（每 20ms 走一步）：ISR 读写
+static volatile uint8_t breath_direction;    // 呼吸方向：0 = 渐亮，1 = 渐暗：ISR 读写
+static volatile uint8_t breath_led_on;       // 当前软件 PWM 输出电平（1 = 点亮）：ISR 读写
 
-/* ---------------- 中断专用计数（只在 T3 ISR 里读写，主循环不访问） ---------------- */
-static volatile uint8_t tick_count_1ms;          /* 100us → 1ms 的分频计数：ISR 读写 */
-static volatile uint8_t key_scan_count;          /* 按键扫描分频（1ms → 10ms）：ISR 读写 */
-static volatile uint16_t low_battery_count;      /* 低电量报警连续确认（单位：ms）：ISR 读写 */
-static volatile uint16_t shutdown_confirm_count; /* 低压关机连续确认（单位：ms）：ISR 读写 */
+// ---------------- 中断专用计数（只在 T3 ISR 里读写，主循环不访问） ----------------
+static volatile uint8_t tick_count_1ms;          // 100us → 1ms 的分频计数：ISR 读写
+static volatile uint8_t key_scan_count;          // 按键扫描分频（1ms → 10ms）：ISR 读写
+static volatile uint16_t low_battery_count;      // 低电量报警连续确认（单位：ms）：ISR 读写
+static volatile uint16_t shutdown_confirm_count; // 低压关机连续确认（单位：ms）：ISR 读写
 
-/************************************************
-;  *    @函数名    : delay_ms
-;  *    @返回        : 无
-;  *    @说明        : 毫秒级阻塞延时。内层是固定拍数的空循环，按 FCPU = 8MHz 标定，
-;  *                 1ms/10ms/100ms 的实测误差都在 1% 以内。
-;  *    @注意        : 只在主循环里用，ISR 里禁止调用；每 1ms 喂一次狗，
-;  *                 所以单次延时超过看门狗周期的调用也不会复位。
-;  ***********************************************/
+/**
+ * @brief 毫秒级阻塞延时
+ *
+ * 内层是固定拍数的空循环，按 FCPU = 8MHz 标定，1ms/10ms/100ms 的实测误差都在 1% 以内。
+ * @param xms 延时毫秒数（1 ~ 65535）
+ * @note 只在主循环里用，ISR 里禁止调用；每 1ms 喂一次狗，所以单次延时超过看门狗周期的调用也不会复位。
+ */
 void delay_ms(uint16_t xms)
 {
     while (xms) {
@@ -96,22 +95,22 @@ void delay_ms(uint16_t xms)
         while (i--) {
             Nop();
         }
-        xms--; /* 把 -- 操作放在 while() 判断条件外面，更省空间 */
+        xms--; // 把 -- 操作放在 while() 判断条件外面，更省空间
 
         __asm;
-        clrwdt; /* 喂狗 */
+        clrwdt; // 喂狗
         __endasm;
     }
 }
 
-/************************************************
-;  *    @函数名    : clear_ram
-;  *    @返回        : 无
-;  *    @说明        : 上电/唤醒后整块清 RAM。8 位核复位后 RAM 内容不确定，
-;  *                 不先清就把随机值当成了 flag/计时器初值，可能出现“一上电就关机”之类的怪现象。
-;  *    @注意        : 必须在 GIE = 0 时调用（system_init() 已保证）；FSR0/INDF0 是内核间接寻址寄存器，
-;  *                 这里按 RAM_CLEAR_END_ADDR 清 0x00~0xFF 共 256 字节，超出就是别的 bank，不要动。
-;  ***********************************************/
+/**
+ * @brief 上电/唤醒后整块清 RAM
+ *
+ * 8 位核复位后 RAM 内容不确定，
+ * 不先清就把随机值当成了 flag/计时器初值，可能出现“一上电就关机”之类的怪现象。
+ * @note 必须在 GIE = 0 时调用（system_init() 已保证）；FSR0/INDF0 是内核间接寻址寄存器，
+ *       这里按 RAM_CLEAR_END_ADDR 清 0x00~0xFF 共 256 字节，超出就是别的 bank，不要动。
+ */
 void clear_ram(void)
 {
     for (FSR0 = 0; FSR0 < RAM_CLEAR_END_ADDR; FSR0++) {
@@ -121,14 +120,14 @@ void clear_ram(void)
     INDF0 = 0x00;
 }
 
-/************************************************
-;  *    @函数名    : adc_init
-;  *    @返回        : 无
-;  *    @说明        : ADC 引脚与全局配置初始化。P00（充电检测）和 P02（电池分压）都要改成模拟输入，
-;  *                 并清掉休眠前置的内部下拉——否则唤醒后 P00 上还挂着下拉，
-;  *                 “有没有插充电器”会被判成没有，直接又睡回去。
-;  *    @注意        : ADEN 最后才置 1；采样率/参考电压/采样时间只改 user.h 的 ADC_CR*_INIT。
-;  ***********************************************/
+/**
+ * @brief ADC 引脚与全局配置初始化
+ *
+ * P00（充电检测）和 P02（电池分压）都要改成模拟输入，
+ * 并清掉休眠前置的内部下拉——否则唤醒后 P00 上还挂着下拉，
+ * “有没有插充电器”会被判成没有，直接又睡回去。
+ * @note ADEN 最后才置 1；采样率/参考电压/采样时间只改 user.h 的 ADC_CR*_INIT。
+ */
 void adc_init(void)
 {
     // 检测是否有充电的引脚：
@@ -148,13 +147,14 @@ void adc_init(void)
     ADEN = 1;             // 使能ADC
 }
 
-/************************************************
-;  *    @函数名    : adc_select_pin
-;  *    @返回        : 无
-;  *    @说明        : 切换 ADC 采样通道。ADCR0 的通道选择位在 bit7~bit4，切换后 ADC 输入要重新建立，
-;  *                 所以固定延时 ADC_CHANNEL_SWITCH_DELAY_MS 再返回，否则第一枪会读到上一个通道的残留。
-;  *    @注意        : 延时是阻塞的，只在主循环调用；传参只能是 ADC_PIN_P00_AN0 / ADC_PIN_P02_AN1。
-;  ***********************************************/
+/**
+ * @brief 切换 ADC 采样通道
+ *
+ * ADCR0 的通道选择位在 bit7~bit4，切换后 ADC 输入要重新建立，
+ * 所以固定延时 ADC_CHANNEL_SWITCH_DELAY_MS 再返回，否则第一枪会读到上一个通道的残留。
+ * @param adc_pin ADC 通道号（ADC_PIN_P00_AN0 充电口 / ADC_PIN_P02_AN1 电池分压）
+ * @note 延时是阻塞的，只在主循环调用；传参只能是上面两个枚举值。
+ */
 void adc_select_pin(uint8_t adc_pin)
 {
     // 根据传参，切换成对应的通道
@@ -178,15 +178,16 @@ void adc_select_pin(uint8_t adc_pin)
     delay_ms(ADC_CHANNEL_SWITCH_DELAY_MS); // 切换adc检测的引脚后，要延时一段时间，等待adc稳定，防止意料之外的检测结果
 }
 
-/************************************************
-;  *    @函数名    : adc_read_value
-;  *    @返回        : 12 位 ADC 结果（0 ~ ADC_FULL_SCALE）
-;  *    @说明        : 单通道过采样取平均。采 ADC_OVERSAMPLE_COUNT(20) 次，丢掉切换通道后的前
-;  *                 ADC_OVERSAMPLE_SKIP_COUNT(2) 次，再去掉一个最大值、一个最小值（滤掉电机/加热
-;  *                 开关瞬间的毛刺），剩 16 个求和后右移 ADC_OVERSAMPLE_AVG_SHIFT(4) 位取平均。
-;  *    @注意        : 求和必须用 uint32_t：16 × 4095 ≈ 6.5 万，16 位会溢出；
-;  *                 全程阻塞等 ADEOC，只在主循环调用，ISR 里禁止调用。
-;  ***********************************************/
+/**
+ * @brief 单通道过采样取平均
+ *
+ * 采 ADC_OVERSAMPLE_COUNT(20) 次，丢掉切换通道后的前
+ * ADC_OVERSAMPLE_SKIP_COUNT(2) 次，再去掉一个最大值、一个最小值（滤掉电机/加热
+ * 开关瞬间的毛刺），剩 16 个求和后右移 ADC_OVERSAMPLE_AVG_SHIFT(4) 位取平均。
+ * @return 12 位 ADC 结果（0 ~ ADC_FULL_SCALE）
+ * @note 求和必须用 uint32_t：16 × 4095 ≈ 6.5 万，16 位会溢出；
+ *       全程阻塞等 ADEOC，只在主循环调用，ISR 里禁止调用。
+ */
 uint16_t adc_read_value(void)
 {
     uint8_t i = 0; // adc采集次数的计数
@@ -235,14 +236,14 @@ uint16_t adc_read_value(void)
     return adc_sample_value;
 }
 
-/************************************************
-;  *    @函数名    : system_init
-;  *    @返回        : 无
-;  *    @说明        : 系统初始化：先清 RAM，再配 IO、三路 PWM 定时器、T3 节拍、按键引脚和 ADC。
-;  *                 顺序不能乱——清 RAM 必须在其它全局变量初始化之前，T3 中断随最后的 GIE = 1 放行。
-;  *    @注意        : 只在 main() 开头和低功耗唤醒后调用；所有寄存器初值都来自 user.h 的宏，
-;  *                 换板/换配置优先改宏，不要在这里散写数字。
-;  ***********************************************/
+/**
+ * @brief 系统初始化
+ *
+ * 顺序不能乱：先清 RAM（必须在其它全局变量初始化之前），再配 IO、三路 PWM 定时器、
+ * T3 节拍、按键引脚和 ADC，T3 中断随最后的 GIE = 1 放行。
+ * @note 只在 main() 开头和低功耗唤醒后调用；所有寄存器初值都来自 user.h 的宏，
+ *       换板/换配置优先改宏，不要在这里散写数字。
+ */
 void system_init(void)
 {
     GIE = 0;
@@ -336,16 +337,15 @@ void system_init(void)
     delay_ms(1); // 等待系统稳定
 }
 
-/************************************************
-;  *    @函数名    : key_scan
-;  *    @返回        : 无
-;  *    @说明        : 按键扫描状态机（T3 中断里每 KEY_SCAN_PERIOD_MS = 10ms 调一次）。
-;  *                 先做 KEY_FILTER_TIMES 拍消抖，再区分短按/长按：
-;  *                 按住 < KEY_LONG_TICKS 是短按（松手时发事件），按住 >= KEY_LONG_TICKS 是长按
-;  *                 （到阈值立刻发事件，松手不再补短按），两者之间没有空档。
-;  *    @注意        : 只在这里写 key_event，其它地方只读；is_key_released 是"先见松开"门槛——
-;  *                 没有它就可能在 P11 一直为高（按键没按但引脚被拉高）时误开机。
-;  ***********************************************/
+/**
+ * @brief 按键扫描状态机（T3 中断里每 KEY_SCAN_PERIOD_MS = 10ms 调一次）
+ *
+ * 先做 KEY_FILTER_TIMES 拍消抖，再区分短按/长按：
+ * 按住 < KEY_LONG_TICKS 是短按（松手时发事件），按住 >= KEY_LONG_TICKS 是长按
+ * （到阈值立刻发事件，松手不再补短按），两者之间没有空档。
+ * @note 只在这里写 key_event，其它地方只读；is_key_released 是"先见松开"门槛——
+ *       没有它就可能在 P11 一直为高（按键没按但引脚被拉高）时误开机。
+ */
 void key_scan(void)
 {
     uint8_t cur_key_id = KEY_ID_NONE;
@@ -404,15 +404,15 @@ void key_scan(void)
     }
 }
 
-/************************************************
-;  *    @函数名    : device_shutdown
-;  *    @返回        : 无
-;  *    @说明        : 所有关机路径的唯一出口。先和中断里的换向倒计时互斥地清状态，再关 PWM，
-;  *                 否则可能出现"刚清零、中断又把目标那一路打开"的竞态；同时丢掉挂起的按键事件，
-;  *                 避免关机后又被它重新开机。
-;  *    @注意        : 调用后设备处于"关机 + 电机两路 PWM 都关"的确定状态。任何新增的关机路径都必须
-;  *                 走这里，不要各自复制一份关 PWM 的代码——原程序的"假关机"就是这么来的。
-;  ***********************************************/
+/**
+ * @brief 所有关机路径的唯一出口
+ *
+ * 先和中断里的换向倒计时互斥地清状态，再关 PWM，
+ * 否则可能出现"刚清零、中断又把目标那一路打开"的竞态；同时丢掉挂起的按键事件，
+ * 避免关机后又被它重新开机。
+ * @note 调用后设备处于"关机 + 电机两路 PWM 都关"的确定状态。任何新增的关机路径都必须
+ *       走这里，不要各自复制一份关 PWM 的代码——原程序的"假关机"就是这么来的。
+ */
 void device_shutdown(void)
 {
     // 先和中断里的换向倒计时互斥地清状态，再关 PWM，
@@ -435,16 +435,17 @@ void device_shutdown(void)
     is_device_open = 0;
 }
 
-/************************************************
-;  *    @函数名    : motor_switch_direction
-;  *    @返回        : 无
-;  *    @说明        : 换向：先关两路 PWM，把目标方向记下来并启动 DIR_SWITCH_DELAY_MS 倒计时，
-;  *                 到点由 T3 中断把目标那一路打开——这段死区是给电机放电/停转用的，
-;  *                 少了它会听到"打嗝"声、电流冲击也大。
-;  *                 所有关机/开机路径都会先把 motor_dir_delay_ms 清 0，所以不会出现
-;  *                 "设备开着却两路 PWM 都关"的稳定状态。
-;  *    @注意        : 参数只能是 0（正转/PWM0）或 1（反转/PWM1）；倒计时由中断递减，别处不要再写它。
-;  ***********************************************/
+/**
+ * @brief 换向：先关两路 PWM，1s 后由中断打开目标那一路
+ *
+ * 先关两路 PWM，把目标方向记下来并启动 DIR_SWITCH_DELAY_MS 倒计时，
+ * 到点由 T3 中断把目标那一路打开——这段死区是给电机放电/停转用的，
+ * 少了它会听到"打嗝"声、电流冲击也大。
+ * 所有关机/开机路径都会先把 motor_dir_delay_ms 清 0，所以不会出现
+ * "设备开着却两路 PWM 都关"的稳定状态。
+ * @param target_rev 目标方向：0 = 正转（PWM0/P16），1 = 反转（PWM1/P17）
+ * @note 倒计时由中断递减，别处不要再写它。
+ */
 void motor_switch_direction(uint8_t target_rev)
 {
     PWM0EC = 0;
@@ -456,14 +457,13 @@ void motor_switch_direction(uint8_t target_rev)
     SYS_EXIT_CRITICAL_SECTION();
 }
 
-/************************************************
-;  *    @函数名    : device_power_on
-;  *    @返回        : 无
-;  *    @说明        : 开机：和原程序一致——先走反转（PWM1/P17）、加热打开、进入 1 挡。
-;  *                 开机时把换向倒计时、换向计时、开机计时一起清零，保证自动换向和 15min 自动关机
-;  *                 都从这一刻重新算。
-;  *    @注意        : 只有本函数会把 is_device_open 置 1；gear_index 复位靠这条不变式，别在别处乱写。
-;  ***********************************************/
+/**
+ * @brief 开机：和原程序一致——先走反转（PWM1/P17）、加热打开、进入 1 挡
+ *
+ * 开机时把换向倒计时、换向计时、开机计时一起清零，保证自动换向和 15min 自动关机
+ * 都从这一刻重新算。
+ * @note 只有本函数会把 is_device_open 置 1；gear_index 复位靠这条不变式，别在别处乱写。
+ */
 void device_power_on(void)
 {
     // 先清掉可能残留的换向倒计时和开机计时（和中断互斥），再直接开反转那一路
@@ -485,16 +485,16 @@ void device_power_on(void)
     gear_index = GEAR_1;
 }
 
-/************************************************
-;  *    @函数名    : key_event_process
-;  *    @返回        : 无
-;  *    @说明        : 消费按键事件并执行挡位动作。短按排队计数、长按排队一个，等换向死区结束后再处理；
-;  *                 换向倒计时没走完时按键先排队，等目标那一路 PWM 打开后再处理——
-;  *                 原程序在这里会把换挡状态清掉，导致两路 PWM 永久关闭，这是"假关机"的根因。
-;  *    @注意        : 1) key_event 的"读 + 清"必须在同一个临界区里完成，否则会漏事件；
-;  *                 2) 排队短按有上限 PENDING_PRESS_MAX_COUNT，到顶后静默丢弃；
-;  *                 3) 设备没开时只有长按才开机（短按无动作，和原程序一致）。
-;  ***********************************************/
+/**
+ * @brief 消费按键事件并执行挡位动作
+ *
+ * 短按排队计数、长按排队一个，等换向死区结束后再处理；
+ * 换向倒计时没走完时按键先排队，等目标那一路 PWM 打开后再处理——
+ * 原程序在这里会把换挡状态清掉，导致两路 PWM 永久关闭，这是"假关机"的根因。
+ * @note 1) key_event 的"读 + 清"必须在同一个临界区里完成，否则会漏事件；
+ *       2) 排队短按有上限 PENDING_PRESS_MAX_COUNT，到顶后静默丢弃；
+ *       3) 设备没开时只有长按才开机（短按无动作，和原程序一致）。
+ */
 void key_event_process(void)
 {
     uint8_t key_event_value;
@@ -559,16 +559,16 @@ void key_event_process(void)
     }
 }
 
-/************************************************
-;  *    @函数名    : battery_scan_process
-;  *    @返回        : 无
-;  *    @说明        : 一轮电池/充电扫描，约 90ms。前半轮切到电池分压通道：取首个样本做 battery_adc_value，
-;  *                 并按"10 次里 8 次"确认满电 / 需要快充 / 低压关机 / 低电报警；
-;  *                 后半轮切到充电口通道：滑动平均出 charger_adc_value，并确认充电器插入/拔出。
-;  *                 每采一次都调一次 key_event_process()，让按键在长扫描期间也能及时响应。
-;  *    @注意        : 充电时"充满"只能由本函数置位，is_charging 也只能在这里清零（别的路径清了会漏关 PWM）；
-;  *                 开机后 OPEN_BLANK_MS 内不做低压判定，躲开开机瞬间"加热+电机"的负载压降。
-;  ***********************************************/
+/**
+ * @brief 一轮电池/充电扫描，约 90ms
+ *
+ * 前半轮切到电池分压通道：取首个样本做 battery_adc_value，
+ * 并按"10 次里 8 次"确认满电 / 需要快充 / 低压关机 / 低电报警；
+ * 后半轮切到充电口通道：滑动平均出 charger_adc_value，并确认充电器插入/拔出。
+ * 每采一次都调一次 key_event_process()，让按键在长扫描期间也能及时响应。
+ * @note 充电时"充满"只能由本函数置位，is_charging 也只能在这里清零（别的路径清了会漏关 PWM）；
+ *       开机后 OPEN_BLANK_MS 内不做低压判定，躲开开机瞬间"加热+电机"的负载压降。
+ */
 void battery_scan_process(void)
 {
     uint8_t filter_count = 0;      // 计数值，用于检测电池是否满电，也是用于检测是否插入/拔出充电器的计数值
@@ -660,7 +660,7 @@ void battery_scan_process(void)
                 SYS_ENTER_CRITICAL_SECTION();
 
                 if (is_device_open && run_elapsed_ms >= OPEN_BLANK_MS) {
-                    if (adc_value < SHUT_DOWN_AD_VAL) /* 采集到的ad值小于关机对应的ad值 */
+                    if (adc_value < SHUT_DOWN_AD_VAL) // 采集到的ad值小于关机对应的ad值
                     {
                         maybe_need_shutdown = 1;
                     } else if (adc_value < LOW_BATTERY_AD_VAL) {
@@ -750,13 +750,13 @@ void battery_scan_process(void)
     } // for (i = 0; i < ADC_SCAN_COUNT; i++)
 }
 
-/************************************************
-;  *    @函数名    : motor_turn_scan_process
-;  *    @返回        : 无
-;  *    @说明        : 60s 自动换向：只有"设备开着、没在换向、而且电机确实有一路在输出"才计时并换向；
-;  *                 否则只清计数、绝不主动打开 PWM（原程序在"两路都关"时会把电机重新开起来）。
-;  *    @注意        : 两个被中断改写的变量必须关中断一次取快照，避免读到半新半旧的值。
-;  ***********************************************/
+/**
+ * @brief 60s 自动换向
+ *
+ * 只有"设备开着、没在换向、而且电机确实有一路在输出"才计时并换向；
+ * 否则只清计数、绝不主动打开 PWM（原程序在"两路都关"时会把电机重新开起来）。
+ * @note 两个被中断改写的变量必须关中断一次取快照，避免读到半新半旧的值。
+ */
 void motor_turn_scan_process(void)
 {
     uint8_t timeout;
@@ -788,13 +788,13 @@ void motor_turn_scan_process(void)
     }
 }
 
-/************************************************
-;  *    @函数名    : auto_shutdown_scan_process
-;  *    @返回        : 无
-;  *    @说明        : 15min 自动关机。计时只按"开机时长"累计，不因切挡/换向重置；
-;  *                 设备没开时把计时清 0，下一次开机从 0 开始。
-;  *    @注意        : 计时由 T3 ISR 累加，本函数只读快照再判断，不要在这里直接写 run_elapsed_ms。
-;  ***********************************************/
+/**
+ * @brief 15min 自动关机
+ *
+ * 计时只按"开机时长"累计，不因切挡/换向重置；
+ * 设备没开时把计时清 0，下一次开机从 0 开始。
+ * @note 计时由 T3 ISR 累加，本函数只读快照再判断，不要在这里直接写 run_elapsed_ms。
+ */
 void auto_shutdown_scan_process(void)
 {
     if (is_device_open) {
@@ -816,14 +816,14 @@ void auto_shutdown_scan_process(void)
     }
 }
 
-/************************************************
-;  *    @函数名    : key_wake_state_init
-;  *    @返回        : 无
-;  *    @说明        : 低功耗被唤醒后重建按键状态。按键唤醒时预置 WAKE_KEY_PRESET_TICKS 拍抵扣 WDT 的
-;  *                 约 1s 唤醒等待，避免用户"等完唤醒再按 1s"；不是按键唤醒（例如插了充电器）时
-;  *                 按键状态按"松开"初始化。
-;  *    @注意        : 必须整段关中断：这些变量同时被 T3 ISR 的 key_scan() 读写。
-;  ***********************************************/
+/**
+ * @brief 低功耗被唤醒后重建按键状态
+ *
+ * 按键唤醒时预置 WAKE_KEY_PRESET_TICKS 拍抵扣 WDT 的
+ * 约 1s 唤醒等待，避免用户"等完唤醒再按 1s"；不是按键唤醒（例如插了充电器）时
+ * 按键状态按"松开"初始化。
+ * @note 必须整段关中断：这些变量同时被 T3 ISR 的 key_scan() 读写。
+ */
 void key_wake_state_init(void)
 {
     SYS_ENTER_CRITICAL_SECTION();
@@ -847,15 +847,15 @@ void key_wake_state_init(void)
     SYS_EXIT_CRITICAL_SECTION();
 }
 
-/************************************************
-;  *    @函数名    : low_power_scan_process
-;  *    @返回        : 无
-;  *    @说明        : 低功耗休眠。只有"没开机、没充电、按键没按"才进：关中断、停所有定时器和 PWM、
-;  *                 关 ADC/高速时钟后执行 Stop；被按键或充电器唤醒后重新初始化，并回查一次唤醒原因，
-;  *                 原因不成立（没按键也没插充电器）就再睡回去。
-;  *    @注意        : 进 Stop 前必须把换向倒计时清 0（GIE 已关，和中断互斥）；
-;  *                 唤醒后先 clear_ram() 再 system_init()，所以睡前的全局变量状态一律不要指望能保留。
-;  ***********************************************/
+/**
+ * @brief 低功耗休眠
+ *
+ * 只有"没开机、没充电、按键没按"才进：关中断、停所有定时器和 PWM、
+ * 关 ADC/高速时钟后执行 Stop；被按键或充电器唤醒后重新初始化，并回查一次唤醒原因，
+ * 原因不成立（没按键也没插充电器）就再睡回去。
+ * @note 进 Stop 前必须把换向倒计时清 0（GIE 已关，和中断互斥）；
+ *       唤醒后先 clear_ram() 再 system_init()，所以睡前的全局变量状态一律不要指望能保留。
+ */
 void low_power_scan_process(void)
 {
     if (is_device_open || // 如果设备已经启动，不进入低功耗
@@ -917,17 +917,16 @@ label:
     key_wake_state_init(); // 唤醒后初始化按键状态（含抵扣 WDT 的约 1s 唤醒等待）
 }
 
-/************************************************
-;  *    @函数名    : main
-;  *    @返回        : 无（不返回）
-;  *    @说明        : 主循环调度：按键事件 → 电池/充电扫描 → 自动换向 → 自动关机 → 充电 PWM 调节 →
-;  *                 低电闪灯 → 低功耗。上电先测一次电池是否装好（拔掉电池时电池端只有充电口电压），
-;  *                 没装就红灯 1Hz 闪烁提示并跳过后续逻辑。
-;  *    @注意        : 1) 每次循环约 55~90ms，所有 1ms 计时都在 T3 中断里累加，主循环只读；
-;  *                 2) 充电 PWM 调节全是经验标定值，改标定只改 user.h 的 CHARGE_* 宏；
-;  *                 3) delay_ms 是阻塞的，只在本函数（主循环）里用；
-;  *                 4) 喂狗放在 while(1) 末尾，长延时（delay_ms）内部也会喂狗。
-;  ***********************************************/
+/**
+ * @brief 主循环调度
+ *
+ * 顺序：按键事件 → 电池/充电扫描 → 自动换向 → 自动关机 → 充电 PWM 调节 → 低电闪灯 → 低功耗。
+ * 上电先测一次电池是否装好（拔掉电池时电池端只有充电口电压），没装就红灯 1Hz 闪烁提示并跳过后续逻辑。
+ * @note 1) 每次循环约 55~90ms，所有 1ms 计时都在 T3 中断里累加，主循环只读；
+ *       2) 充电 PWM 调节全是经验标定值，改标定只改 user.h 的 CHARGE_* 宏；
+ *       3) delay_ms 是阻塞的，只在本函数（主循环）里用；
+ *       4) 喂狗放在 while(1) 末尾，长延时（delay_ms）内部也会喂狗。
+ */
 void main(void)
 {
     system_init();
@@ -1145,16 +1144,16 @@ void main(void)
     } // while (1)
 }
 
-/************************************************
-;  *    @函数名    : timer3_isr
-;  *    @返回        : 无
-;  *    @说明        : T3 定时器中断，100us 一次。入口/出口用 __asm 保存/恢复累加器和状态寄存器；
-;  *                 每 TICK_1MS_DIV(10) 次进 1ms 逻辑（按键扫描、换向倒计时、两个运行计时、
-;  *                 低电确认、关机确认、充电计时），呼吸灯 PWM 则每个中断都跑一次。
-;  *    @注意        : 1) 中断里只做计数、标志位和 GPIO，禁止延时/滤波/浮点；
-;  *                 2) 和主循环共享的 >8 位变量，主循环侧要关中断读快照；
-;  *                 3) 呼吸灯只在充电且未满电、未禁用时刷新，其它情况不碰 LED 引脚。
-;  ***********************************************/
+/**
+ * @brief T3 定时器中断，100us 一次
+ *
+ * 入口/出口用 __asm 保存/恢复累加器和状态寄存器；
+ * 每 TICK_1MS_DIV(10) 次进 1ms 逻辑（按键扫描、换向倒计时、两个运行计时、
+ * 低电确认、关机确认、充电计时），呼吸灯 PWM 则每个中断都跑一次。
+ * @note 1) 中断里只做计数、标志位和 GPIO，禁止延时/滤波/浮点；
+ *       2) 和主循环共享的 >8 位变量，主循环侧要关中断读快照；
+ *       3) 呼吸灯只在充电且未满电、未禁用时刷新，其它情况不碰 LED 引脚。
+ */
 void timer3_isr(void) __interrupt
 {
     __asm;
@@ -1302,4 +1301,4 @@ void timer3_isr(void) __interrupt
     __endasm;
 }
 
-/**************************** end of file *********************************************/
+// *************************** end of file ********************************************
