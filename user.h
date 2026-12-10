@@ -43,10 +43,6 @@
 #define DEF_CLR_BIT6 0xBF
 #define DEF_CLR_BIT7 0x7F
 
-#define ARRAY_SIZE(array) (sizeof(array) / sizeof(array[0]))
-
-#define USE_MY_DEBUG 0
-
 // 使用的芯片/仿真板:
 // USE_7361_CHIP
 // USE_7361_BOARD
@@ -102,6 +98,9 @@
 // #define SHUT_DOWN_AD_VAL (2794) // 关机电压对应的ad值(2794,对应6.4V，实际测试是在6.45~6.46V左右关机)
 // #define SHUT_DOWN_AD_VAL (2750) // 关机电压对应的ad值(2750,对应6.3V)
 #define SHUT_DOWN_AD_VAL (2707) // 关机电压对应的ad值(2707,对应6.2V)
+
+#define OPEN_BLANK_MS (3000)		// 开机后先屏蔽低电压关机判定的时间，单位：ms（躲开开机瞬间的负载压降）
+#define SHUT_DOWN_CONFIRM_MS (3000) // 低电压关机需要的连续确认时间，单位：ms
 
 // ===================================================
 // 充电相关配置                                      //
@@ -168,6 +167,9 @@ enum
 // 如果只消抖2次，会过滤不掉抖动
 #define KEY_FILTER_TIMES (3) // 按键消抖次数 (消抖时间 == 消抖次数 * 按键扫描时间)
 
+#define KEY_LONG_TICKS (96)		   // 长按判定拍数（96 拍 + 4 拍消抖 ≈ 1.00s），短按和长按之间不留空档；必须大于 WAKE_KEY_PRESET_TICKS
+#define WAKE_KEY_PRESET_TICKS (60) // 低功耗被按键唤醒时预置的按住拍数（抵扣 WDT 约 1s 的唤醒等待）
+
 enum
 {
 	KEY_EVENT_NONE = 0, // 无按键事件
@@ -176,6 +178,17 @@ enum
 	KEY_EVENT_MODE_HOLD,  // 开关/模式按键长按
 };
 volatile u8 key_event; // 存放按键事件的变量
+
+// 按键扫描用的状态（原来放在 key_scan() 里当 static，挪出来是为了低功耗唤醒后能预置）
+volatile uint8_t key_last_id;	// 上一次稳定的键值
+volatile uint8_t key_filter_id; // 消抖用的键值
+volatile uint8_t key_filter_cnt; // 消抖计数
+volatile uint8_t key_press_cnt;	 // 按住时间计数（单位：KEY_SCAN_TIME）
+volatile uint8_t key_long_sent;	 // 本次按下是否已经发过长按事件
+
+volatile uint16_t dir_delay;	// 换向倒计时（单位：1ms，0 表示没有在换向）
+volatile uint8_t pending_key;	// 换向期间排队等待处理的长按事件（最多一个）
+volatile uint8_t pending_press_cnt; // 换向期间排队等待处理的短按次数（死区内可能连按多下）
 
 // ===================================================
 // LED相关配置                                      //
@@ -240,23 +253,14 @@ enum
 	ADC_PIN_P02_AN1,	 // 检测电池分压后的电压的引脚
 };
 
-// 定义模式，三种不同频率的模式
+// 挡位（1/2/3 挡，功能和原程序一致）
 enum
 {
-	MODE_1 = 0, // 一上电，按下电源按键，使用的模式
-	MODE_2,
-	MODE_3,
-	// MODE_4,
+	GEAR_1 = 1,
+	GEAR_2,
+	GEAR_3,
 };
-volatile u8 mode_flag; // 存放模式的标志位
-enum
-{
-	SUB_MODE_NONE = 0,
-	SUB_MODE_1_BEGIN,
-	SUB_MODE_1_HANDLING, // 处理中
-	SUB_MODE_1_END,
-};
-volatile u8 sub_mode_status; // 子模式的状态机
+volatile uint8_t gear; // 当前挡位
 
 // 定义按键的状态
 enum
@@ -266,13 +270,12 @@ enum
 	KEY_CHANGE_PRESS, // 控制模式的按键按下
 	KEY_POWER_PRESS,  // 电源按键按下
 };
-volatile u8 key_press_flag; // 存放按键状态的标志位
 
 volatile u8 i; // 循环计数值
 
 volatile u16 adc_val; // 存放adc检测到的数值
 
-volatile u32 turn_dir_ms_cnt;  // 控制在运行时每2min切换一次转向的计时变量
+volatile u32 turn_dir_ms_cnt;  // 控制在运行时每 60s 切换一次转向的计时变量（1ms 加 1）
 volatile u32 shut_down_ms_cnt; // 毫秒计数(用于运行15min后自动关机)
 
 volatile u32 adc_bat_val;	   // 存放检测到的电池电压的adc值
@@ -331,28 +334,37 @@ volatile bit_flag flag3;
 // #define FLAG_DIR flag1.bits.bit3				// 正转，反转的标志位， 0--正转（默认是0为正转），1--反转
 #define FLAG_BAT_IS_NEED_CHARGE flag1.bits.bit4 // 电池是否需要充电的标志位, 0--不需要充电，1--需要充电
 #define FLAG_BAT_IS_FULL flag1.bits.bit5		// 电池是否满电的标志位，0--未满电，1--满电
-#define FLAG_IS_NOT_OPEN_DEVICE flag1.bits.bit6 // 是否允许开机的标志位，0--允许开机，1--不允许开机（但是可以充电）
 
 #define flag_is_bat_nearly_fully_charged flag1.bits.bit7 // 是否关闭充电指示灯(呼吸灯)
 
-#define flag_ctl_device_open flag2.bits.bit0 // 控制标志位，控制打开/关闭设备
-#define flag_ctl_heat_open flag2.bits.bit1	 // 控制标志位，控制 加热的 开/关
+#define flag_motor_is_rev flag2.bits.bit0	  // 电机当前方向：0--正转(PWM0/P16)，1--反转(PWM1/P17)
+#define flag_motor_rev_target flag2.bits.bit1 // 换向倒计时结束后要打开的方向
 
 #define flag_is_low_battery flag2.bits.bit2 // 标志位，是否检测到低电量
+#define flag_key_released flag2.bits.bit3	// 标志位，是否见过按键松开（防止 P11 一直为高时误开机）
 
 #define flag_is_led_breath_disable flag3.bits.bit0 // 是否关闭充电指示灯(呼吸灯)
-#define flag_ctl_speed flag3.bits.bit1			   // 控制标志位，是否要切换电机转速
 
 #define flag_maybe_low_battery flag3.bits.bit2 // 标志位，可能检测到了低电量
 
 #define flag_tim_scan_maybe_shut_down flag3.bits.bit3 // 标志位，可能需要关机，由定时器扫描，定时器累计持续一段时间后，确认真的需要关机
 #define flag_is_needed_shut_down flag3.bits.bit4	  // 标志位，是否检测到了低电压关机，0--否，1--是，由对应的功能来执行关机
 
-#define flag_is_update_current flag3.bits.bit5 // 是否到了更新充电电流的时间
-
-#define flag_is_enable_pwm0_in_isr flag3.bits.bit6 // 在中断内使用，用于控制pwm0和pwm1切换
-
 #define flag_bat_is_empty flag3.bits.bit7 // 标志位，用于检测是否拔出了电池
+
+// ===================================================
+// 换向延时：先关两路 PWM，等 1s 让电机放电，再由中断打开另一路；
+// 换向期间来的按键事件排队等待，不会把状态机打断（原程序“假关机”的根因）
+// ===================================================
+#define DIR_SWITCH_DELAY_MS (1000)
+
+// ===================================================
+// 临界区：8 位核读写"会被中断改写的 >8 位变量"时必须关中断，
+// 否则可能读到半新半旧的值（例如 u32 计数器跨字节更新时被 1ms 中断打断）
+// 只在主循环里用，不要在中断函数里用；不要嵌套
+// ===================================================
+#define SYS_ENTER_CRITICAL_SECTION() do { GIE = 0; } while (0)
+#define SYS_EXIT_CRITICAL_SECTION()	 do { GIE = 1; } while (0)
 
 // 毫秒级延时 (误差：在1%以内，1ms、10ms、100ms延时的误差均小于1%)
 // 前提条件：FCPU = FHOSC / 4
@@ -373,54 +385,6 @@ void delay_ms(u16 xms)
 	}
 }
 
-// #if USE_MY_DEBUG
-#define DEBUG_PIN P16D
-#if 0  // 以下程序约占用81字节空间
-// 通过一个引脚输出数据(发送一次约400ms)
-// #define DEBUG_PIN P22D
-void send_data_msb(u32 send_data)
-{
-	// 先发送格式头
-	// __set_input_pull_up(); // 高电平
-	DEBUG_PIN = 1;
-	delay_ms(15);
-	// __set_output_open_drain(); // 低电平
-	DEBUG_PIN = 0;
-	delay_ms(7); //
-
-	for (u8 i = 0; i < 32; i++)
-	{
-		if ((send_data >> (32 - 1 - i)) & 0x01)
-		{
-			// 如果要发送逻辑1
-			// __set_input_pull_up();  	   // 高电平
-			DEBUG_PIN = 1;
-			delay_ms(5); //
-			// __set_output_open_drain(); // 低电平
-			DEBUG_PIN = 0;
-			delay_ms(10); //
-		}
-		else
-		{
-			// 如果要发送逻辑0
-			// __set_input_pull_up();  	   // 高电平
-			DEBUG_PIN = 1;
-			delay_ms(5); //
-			// __set_output_open_drain(); // 低电平
-			DEBUG_PIN = 0;
-			delay_ms(5); //
-		}
-	}
-
-	// 最后，设置为低电平
-	// __set_output_open_drain(); // 低电平
-	DEBUG_PIN = 0;
-	delay_ms(1);
-	DEBUG_PIN = 1;
-	delay_ms(1);
-	DEBUG_PIN = 0;
-}
-#endif // #if USE_MY_DEBUG
 
 #endif
 /**************************** end of file *********************************************/

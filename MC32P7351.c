@@ -38,6 +38,9 @@ void adc_config(void)
     P02OE = 0; // 输入模式
     P02DC = 1; // 模拟模式
 
+    P00PD = 0; // 清掉休眠前置的内部下拉（否则唤醒后判断"有没有插充电器"会偏低）
+    P02PD = 0;
+
     ADCR0 = 0x0A; // 12位精度、不启用ADC转换，不使能ADC
     ADCR1 = 0xE1; // 125K采样（最高精度）  内部3V参考电压
     ADCR2 = 0xFF; // ADC采样时间为15个ADC时钟
@@ -240,184 +243,219 @@ void Sys_Init(void)
 
 // 按键扫描函数，最后会得到对应的按键事件
 // 需要放在10ms的定时器中
+// 规则：按住 < KEY_LONG_TICKS 是短按（松手时发事件），
+//       按住 >= KEY_LONG_TICKS 是长按（到阈值立刻发事件，松手不再补短按），
+//       短按和长按之间没有空档
 void key_scan(void)
 {
-    static volatile u8 last_key_id = KEY_ID_NONE;
-    static volatile u8 press_cnt = 0;               // 按键按下的时间计数
-    static volatile u8 filter_cnt = 0;              // 按键消抖，使用的变量
-    static volatile u8 filter_key_id = KEY_ID_NONE; // 按键消抖时使用的变量
     volatile u8 cur_key_id = KEY_ID_NONE;
-
-    static volatile u8 flag_is_key_mode_hold = 0;
 
     if (1 == KEY_MODE_PIN) // 高电平表示按键按下
     {
         cur_key_id = KEY_ID_MODE;
     }
+    else
+    {
+        flag_key_released = 1; // 见过一次松开，才允许开始累计按下时间（防止 P11 一直为高时误开机）
+    }
 
-    if (cur_key_id != filter_key_id)
+    if (cur_key_id != key_filter_id)
     {
         // 如果有按键按下/松开
-        filter_cnt = 0;
-        filter_key_id = cur_key_id;
+        key_filter_cnt = 0;
+        key_filter_id = cur_key_id;
         return;
     }
 
-    if (filter_cnt < KEY_FILTER_TIMES)
+    if (key_filter_cnt < KEY_FILTER_TIMES)
     {
         // 如果检测到相同的按键按下/松开
         // 防止计数溢出
-        filter_cnt++;
+        key_filter_cnt++;
         return;
     }
 
     // 滤波/消抖完成后，执行到这里
-
-    if (last_key_id != cur_key_id)
+    if (cur_key_id != key_last_id)
     {
-        if (last_key_id == KEY_ID_NONE)
+        if (KEY_ID_NONE == cur_key_id)
         {
-            // 如果有按键按下，清除按键按下的时间计数
-            press_cnt = 0;
-        }
-        else if (cur_key_id == KEY_ID_NONE)
-        {
-            // 如果按键松开
-            if (press_cnt < 75)
+            // 按键松开：没发过长按的，按短按处理；已经发过长按的不再补发
+            if (0 == key_long_sent && KEY_ID_MODE == key_last_id)
             {
-                // 按下时间小于 750ms ，是短按
-                if (KEY_ID_MODE == last_key_id)
-                {
-                    // 开关/模式按键短按
-                    key_event = KEY_EVENT_MODE_PRESS;
-                }
+                key_event = KEY_EVENT_MODE_PRESS;
             }
-            else
-            {
-                // 长按、长按持续之后松手
-                if (KEY_ID_MODE == last_key_id)
-                {
-                    flag_is_key_mode_hold = 0;
-                }
-            }
-        }
-    }
-    else if (cur_key_id != KEY_ID_NONE)
-    {
-        // 如果按键按住不放
-        if (press_cnt < 255)
-            press_cnt++;
 
-        if (KEY_ID_MODE == cur_key_id)
-        {
-            if (FLAG_IS_DEVICE_OPEN)
-            {
-                if (press_cnt >= 200) // 2000ms
-                {
-                    if (flag_is_key_mode_hold)
-                    {
-                    }
-                    else
-                    {
-                        key_event = KEY_EVENT_MODE_HOLD;
-                        flag_is_key_mode_hold = 1;
-                    }
-                }
-            }
-            else
-            {
-                // 如果当前设备是关闭的
-                if (press_cnt >= 100) // 1000ms加上看门狗唤醒的1024ms
-                {
-                    if (flag_is_key_mode_hold)
-                    {
-                    }
-                    else
-                    {
-                        key_event = KEY_EVENT_MODE_HOLD;
-                        flag_is_key_mode_hold = 1;
-                    }
-                }
-            }
+            key_long_sent = 0;
+            key_press_cnt = 0;
         }
+        else if (KEY_ID_MODE == cur_key_id)
+        {
+            // 新的按下：从 0 开始累计按住时间
+            key_press_cnt = 0;
+            key_long_sent = 0;
+        }
+
+        key_last_id = cur_key_id;
+        return;
     }
 
-    last_key_id = cur_key_id;
+    if (KEY_ID_MODE == cur_key_id && flag_key_released)
+    {
+        // 按住不放：累计按住时间，到阈值就发长按事件
+        if (key_press_cnt < KEY_LONG_TICKS)
+        {
+            key_press_cnt++;
+        }
+
+        if (key_press_cnt >= KEY_LONG_TICKS && 0 == key_long_sent)
+        {
+            key_long_sent = 1;
+            key_event = KEY_EVENT_MODE_HOLD;
+        }
+    }
+}
+
+// 关闭设备：所有关机路径统一走这里，避免某条路径忘了关 PWM/清换向状态
+void device_shutdown(void)
+{
+    // 先和中断里的换向倒计时互斥地清状态，再关 PWM，
+    // 否则可能出现“刚清零中断又把目标那一路打开”的竞态
+    SYS_ENTER_CRITICAL_SECTION();
+    dir_delay = 0;
+    turn_dir_ms_cnt = 0;
+    pending_key = KEY_EVENT_NONE;	   // 丢掉挂起的按键事件，避免关机后又被它重新开机
+    pending_press_cnt = 0;
+    key_event = KEY_EVENT_NONE;
+    SYS_EXIT_CRITICAL_SECTION();
+
+    HEATING_OFF(); // 关闭加热
+    PWM0EC = 0;
+    PWM1EC = 0;
+
+    flag_is_low_battery = 0;
+    LED_RED_OFF();
+    LED_GREEN_OFF();
+    FLAG_IS_DEVICE_OPEN = 0;
+}
+
+// 换向：先关两路 PWM，等 DIR_SWITCH_DELAY_MS（电机放电）后，
+// 由中断把目标那一路打开；所有关机/开机路径都会先把 dir_delay 清 0，
+// 所以不会出现“设备开着却两路 PWM 都关”的稳定状态
+void motor_dir_switch(uint8_t target_rev)
+{
+    PWM0EC = 0;
+    PWM1EC = 0;
+    flag_motor_rev_target = target_rev;
+
+    SYS_ENTER_CRITICAL_SECTION();
+    dir_delay = DIR_SWITCH_DELAY_MS;
+    SYS_EXIT_CRITICAL_SECTION();
+}
+
+// 开机：和原程序一致 —— 先走反转（PWM1/P17），加热打开，进入 1 挡
+void device_power_on(void)
+{
+    // 先清掉可能残留的换向倒计时和开机计时（和中断互斥），再直接开反转那一路
+    SYS_ENTER_CRITICAL_SECTION();
+    dir_delay = 0;
+    turn_dir_ms_cnt = 0;
+    shut_down_ms_cnt = 0; // 15min 计时和“开机 3s 屏蔽”都从这一刻重新算
+    SYS_EXIT_CRITICAL_SECTION();
+
+    LED_RED_OFF();
+    LED_GREEN_OFF();
+
+    FLAG_IS_DEVICE_OPEN = 1;
+    flag_motor_is_rev = 1;
+    flag_motor_rev_target = 1;
+    PWM0EC = 0;
+    PWM1EC = 1;
+    HEATING_ON();
+    gear = GEAR_1;
 }
 
 // 对扫描到的按键事件进行处理
 void key_event_handle(void)
 {
-    if (key_event == KEY_EVENT_NONE)
+    uint8_t evt;
+    uint16_t delay;
+
+    // 关中断把中断里产生的事件搬进“待处理”变量（读+清一步完成，避免漏事件/被覆盖）
+    SYS_ENTER_CRITICAL_SECTION();
+    evt = key_event;
+    if (KEY_EVENT_NONE != evt)
+    {
+        if (KEY_EVENT_MODE_PRESS == evt)
+        {
+            // 短按排进计数里：换向死区内连按两下时两下都要算，不能只留最后一个
+            if (pending_press_cnt < 5) // 上限 5 下，防止异常情况下计数溢出
+            {
+                pending_press_cnt++;
+            }
+        }
+        else
+        {
+            pending_key = evt; // 长按最多排一个
+        }
+
+        key_event = KEY_EVENT_NONE;
+    }
+    delay = dir_delay;
+    SYS_EXIT_CRITICAL_SECTION();
+
+    // 换向倒计时没走完：按键先排队，等目标那一路 PWM 打开后再处理
+    // （原程序在这里会把换挡状态清掉，导致两路 PWM 永久关闭 —— “假关机”的根）
+    if (delay)
     {
         return;
     }
 
-    sub_mode_status = SUB_MODE_NONE; // 每次触发有效的按键事件，清空该标志位，不让定时器处理相关操作
+    if (KEY_EVENT_NONE == pending_key && 0 == pending_press_cnt)
+    {
+        return;
+    }
+
+    SYS_ENTER_CRITICAL_SECTION();
+    if (KEY_EVENT_NONE != pending_key)
+    {
+        evt = pending_key;
+        pending_key = KEY_EVENT_NONE;
+    }
+    else
+    {
+        pending_press_cnt--;
+        evt = KEY_EVENT_MODE_PRESS;
+    }
+    turn_dir_ms_cnt = 0; // 重置切换方向的计数
+    SYS_EXIT_CRITICAL_SECTION();
 
     if (FLAG_IS_DEVICE_OPEN)
     {
-        // 如果设备正在运行
-        if (KEY_EVENT_MODE_PRESS == key_event || KEY_EVENT_MODE_HOLD == key_event)
+        // 设备已经在运行：短按/长按都是“切挡”，功能和原程序一致
+        if (GEAR_1 == gear)
         {
-            if (MODE_1 == mode_flag)
-            {
-                // 下面的操作放到定时器+状态机来处理
-                // HEATING_ON();
-                // PWM1EC = 0;
-                // delay_ms(1000); // 电机状态切换需要延时等待放电，否则会拉住电机，无法驱动
-                // PWM0EC = 1;
-                sub_mode_status = SUB_MODE_1_BEGIN;
-                mode_flag = MODE_2;
-            }
-            else if (MODE_2 == mode_flag)
-            {
-                HEATING_OFF();
-                mode_flag = MODE_3;
-            }
-            else if (MODE_3 == mode_flag)
-            {
-                // 关机：
-                HEATING_OFF(); // 关闭加热
-
-                if (flag_is_low_battery)
-                {
-                    // 如果关机前处于 低电量报警 的状态
-                    flag_is_low_battery = 0;
-                    // LED_CHARGING_OFF(); // 关闭用于报警的LED
-                    LED_RED_OFF(); // 关闭用于报警的LED
-                }
-
-                LED_GREEN_OFF();
-                LED_RED_OFF();
-
-                // mode_flag = MODE_1; // 下一次切换模式时，会变成 MODE_2
-
-                // 关闭 正转和反转的PWM
-                PWM0EC = 0;
-                PWM1EC = 0;
-                FLAG_IS_DEVICE_OPEN = 0;
-            }
-
-            turn_dir_ms_cnt = 0; // 重置切换方向的计数
+            gear = GEAR_2;
+            motor_dir_switch(!flag_motor_is_rev); // 切到 2 挡：停 1s 后反向
+        }
+        else if (GEAR_2 == gear)
+        {
+            gear = GEAR_3;
+            HEATING_OFF(); // 切到 3 挡：关加热
+        }
+        else
+        {
+            device_shutdown(); // 3 挡再按一下：关机
         }
     }
     else
     {
-        // 如果设备没有在运行->开机
-        if (KEY_EVENT_MODE_HOLD == key_event && 0 == FLAG_IS_IN_CHARGING)
+        // 设备没有在运行：只有长按才开机（短按无动作，和原程序一致）
+        if (KEY_EVENT_MODE_HOLD == evt && 0 == FLAG_IS_IN_CHARGING)
         {
-            LED_RED_OFF();
-            LED_GREEN_OFF();
-            FLAG_IS_DEVICE_OPEN = 1;
-            PWM1EC = 1;
-            HEATING_ON();
-            mode_flag = MODE_1; // 下一次切换模式时，会变成 MODE_2
+            device_power_on();
         }
     }
-
-    // 处理完成后，清除按键事件
-    key_event = KEY_EVENT_NONE;
 }
 
 void adc_scan_handle(void)
@@ -512,50 +550,46 @@ void adc_scan_handle(void)
                 break;
             }
 
-            if (                           /* 检测电池是否处于关机对应的电压 */
-                FLAG_IS_DEVICE_OPEN &&     /* 设备正在运行 */
-                adc_val < SHUT_DOWN_AD_VAL /* 采集到的ad值小于关机对应的ad值 */
-            )
             {
-                flag_tim_scan_maybe_shut_down = 1;
-            }
-            else if (FLAG_IS_DEVICE_OPEN &&
-                     adc_val < LOW_BATTERY_AD_VAL)
-            {
-                // 检测电池是否处于低电量：
-                flag_maybe_low_battery = 1;
-                flag_tim_scan_maybe_shut_down = 0;
-            }
-            else
-            {
-                flag_maybe_low_battery = 0;
-                flag_tim_scan_maybe_shut_down = 0;
+                /* 开机后先屏蔽 OPEN_BLANK_MS：这段时间既不做低电压关机判定，也不做低电量报警判定，
+                   避免开机瞬间“加热+电机”的负载压降被误判成电池没电 */
+                uint32_t open_ms;
+
+                SYS_ENTER_CRITICAL_SECTION();
+                open_ms = shut_down_ms_cnt;
+                SYS_EXIT_CRITICAL_SECTION();
+
+                if (FLAG_IS_DEVICE_OPEN && open_ms >= OPEN_BLANK_MS)
+                {
+                    if (adc_val < SHUT_DOWN_AD_VAL) /* 采集到的ad值小于关机对应的ad值 */
+                    {
+                        flag_tim_scan_maybe_shut_down = 1;
+                    }
+                    else if (adc_val < LOW_BATTERY_AD_VAL)
+                    {
+                        // 检测电池是否处于低电量：
+                        flag_maybe_low_battery = 1;
+                        flag_tim_scan_maybe_shut_down = 0;
+                    }
+                    else
+                    {
+                        flag_maybe_low_battery = 0;
+                        flag_tim_scan_maybe_shut_down = 0;
+                    }
+                }
+                else
+                {
+                    // 设备没开 / 还在开机屏蔽期内：两个标志都清掉
+                    flag_maybe_low_battery = 0;
+                    flag_tim_scan_maybe_shut_down = 0;
+                }
             }
 
             // 如果真的到了关机对应的电压
             if (flag_is_needed_shut_down && FLAG_IS_DEVICE_OPEN)
             {
                 flag_is_needed_shut_down = 0;
-                // 关机：
-
-                if (flag_is_low_battery)
-                {
-                    // 如果关机前处于低电量报警的状态
-                    flag_is_low_battery = 0;
-                    // LED_CHARGING_OFF(); // 关闭用于报警的LED
-                }
-
-                LED_GREEN_OFF();
-                LED_RED_OFF();
-                HEATING_OFF(); // 关闭加热
-                FLAG_IS_DEVICE_OPEN = 0;
-                // FLAG_IS_HEATING = 0;
-
-                // mode_flag = MODE_1; // 下一次切换模式时，会变成 MODE_2
-
-                // 关闭 正转和反转的PWM
-                PWM0EC = 0;
-                PWM1EC = 0;
+                device_shutdown();
             }
         }
 
@@ -621,24 +655,13 @@ void adc_scan_handle(void)
             if (cnt >= 8)
             {
                 // 确认是插入充电线后，无论处于什么状态，都变为关机状态
-
                 full_charge_cnt = 0;
                 over_charging_cnt = 0;
 
                 FLAG_IS_IN_CHARGING = 1;
                 PWM2EC = 1; // 开启控制升压电路的pwm
-                // LED_FULL_CHARGE_OFF();
-                // LED_WORKING_OFF(); // 关闭电源指示灯
-                LED_GREEN_OFF();
-                HEATING_OFF(); // 关闭加热
-                FLAG_IS_DEVICE_OPEN = 0;
-                // FLAG_IS_HEATING = 0;
-                // mode_flag = MODE_1; // 下一次切换模式时，会变成 MODE_2
-                // 关闭 正转和反转的PWM
-                PWM0EC = 0;
-                PWM1EC = 0;
 
-                flag_is_low_battery = 0; // 清除该标志位
+                device_shutdown(); // 关加热、关电机 PWM、清换向状态
                 break;
             } // if (cnt >= 8)
         }
@@ -649,60 +672,92 @@ void adc_scan_handle(void)
 
 void turn_dir_scan_handle(void)
 {
-    if (FLAG_IS_DEVICE_OPEN)
+    uint32_t cnt;
+    uint16_t delay;
+
+    // 先把两个会被中断改写的变量取出快照（关中断保护，避免读到半新半旧的值）
+    SYS_ENTER_CRITICAL_SECTION();
+    delay = dir_delay;
+    cnt = turn_dir_ms_cnt;
+    SYS_EXIT_CRITICAL_SECTION();
+
+    // 只有“设备开着、没在换向、而且电机确实有一路在输出”才允许换向；
+    // 否则只清计数、绝不主动打开 PWM（原程序在“两路都关”时会把电机重新开起来）
+    if (FLAG_IS_DEVICE_OPEN && 0 == delay && (PWM0EC || PWM1EC))
     {
         // 设备运行时，才开始计时并判断是否要转向
-        // turn_dir_ms_cnt += ONE_CYCLE_TIME_MS;
-        // if (turn_dir_ms_cnt >= (120000) ||
-        //     flag_ctl_dir)
-        if (turn_dir_ms_cnt >= ((u32)60 * 1000))
+        if (cnt >= ((u32)60 * 1000))
         {
-            if (PWM1EC) // PWM1 正在输出
-            {
-                PWM1EC = 0;
-                delay_ms(1000); // 电机状态切换需要延时等待放电，否则会拉住电机，无法驱动
-                PWM0EC = 1;
-            }
-            else
-            {
-                PWM0EC = 0;     //
-                delay_ms(1000); // 电机状态切换需要延时等待放电，否则会拉住电机，无法驱动
-                PWM1EC = 1;     //
-            }
+            motor_dir_switch(!flag_motor_is_rev); // 到点换向：先停 DIR_SWITCH_DELAY_MS，再开另一路
+
+            SYS_ENTER_CRITICAL_SECTION();
             turn_dir_ms_cnt = 0;
+            SYS_EXIT_CRITICAL_SECTION();
         }
     }
     else
     {
-        turn_dir_ms_cnt = 0; // 设备未运行时，清空计数值
+        // 设备未运行 / 正在换向 / 电机没有输出：清空计数值
+        SYS_ENTER_CRITICAL_SECTION();
+        turn_dir_ms_cnt = 0;
+        SYS_EXIT_CRITICAL_SECTION();
     }
 }
 
 // 关机检测和处理
 void shutdown_scan_handle(void)
 {
+    uint32_t cnt;
+
     if (FLAG_IS_DEVICE_OPEN)
     {
         // 如果设备开启，开始计时，15min后自动关机
-        if (shut_down_ms_cnt >= ((u32)15 * 60 * 1000))
+        SYS_ENTER_CRITICAL_SECTION();
+        cnt = shut_down_ms_cnt;
+        SYS_EXIT_CRITICAL_SECTION();
+
+        if (cnt >= ((u32)15 * 60 * 1000))
         {
-            // 如果超过了15min，关机：
-            LED_RED_OFF();
-            LED_GREEN_OFF();
-            HEATING_OFF(); // 关闭加热
-            // mode_flag = MODE_4; // 下一次切换模式时，会变成 MODE_1
-            // mode_flag = MODE_1; //
-            // 关闭 正转和反转的PWM
-            PWM0EC = 0;
-            PWM1EC = 0;
-            FLAG_IS_DEVICE_OPEN = 0;
+            // 如果超过了15min，关机
+            device_shutdown();
         }
     }
     else
     {
         // 如果设备未开启，清空计时
+        SYS_ENTER_CRITICAL_SECTION();
         shut_down_ms_cnt = 0;
+        SYS_EXIT_CRITICAL_SECTION();
     }
+}
+
+// 低功耗被唤醒后重建按键状态：预置 60 拍抵扣 WDT 的约 1s 唤醒等待，避免用户“等完唤醒再按 1s”
+void key_wake_state_init(void)
+{
+    SYS_ENTER_CRITICAL_SECTION();
+
+    if (1 == P11D)
+    {
+        // 按键唤醒：预置 60 拍（600ms），抵扣 WDT 的约 1s 唤醒等待
+        key_press_cnt = WAKE_KEY_PRESET_TICKS;
+        key_long_sent = 0;
+        key_last_id = KEY_ID_MODE;
+        key_filter_id = KEY_ID_MODE;
+        key_filter_cnt = KEY_FILTER_TIMES;
+        flag_key_released = 1;
+    }
+    else
+    {
+        // 不是按键唤醒（例如插了充电器）：按键状态按“松开”初始化
+        key_press_cnt = 0;
+        key_long_sent = 0;
+        key_last_id = KEY_ID_NONE;
+        key_filter_id = KEY_ID_NONE;
+        key_filter_cnt = 0;
+        flag_key_released = 1;
+    }
+
+    SYS_EXIT_CRITICAL_SECTION();
 }
 
 void low_power_scan_handle(void)
@@ -726,6 +781,7 @@ label:
     PWM2EC = 0;
     T2DATA = 0;
     ADEN = 0; // 不使能ad
+    dir_delay = 0; // 睡前清掉换向倒计时（这里 GIE 已关，和中断互斥）
 
     LED_RED_OFF();
     LED_GREEN_OFF();
@@ -740,7 +796,6 @@ label:
     HFEN = 0; // 关闭高速时钟
     LFEN = 1;
 
-    // 休眠前关闭外设
     Nop();
     Nop();
     Stop();
@@ -764,6 +819,7 @@ label:
     }
 
     Sys_Init();
+    key_wake_state_init(); // 唤醒后初始化按键状态（含抵扣 WDT 的约 1s 唤醒等待）
 }
 
 void main(void)
@@ -1019,7 +1075,7 @@ void int_isr(void) __interrupt
             if (__1ms_cnt >= 10)
             {
                 __1ms_cnt = 0;
-                // 目前每1ms进入一次中断
+                // T3 中断本身是 100us，累计 10 次才走到这里，所以下面的节拍是 1ms
                 { // 按键扫描
                     static u8 key_scan_cnt = 0;
                     key_scan_cnt++;
@@ -1030,51 +1086,25 @@ void int_isr(void) __interrupt
                     }
                 } // 按键扫描
 
-                {
-                    static u16 cnt = 0;
-
-                    if (sub_mode_status == SUB_MODE_1_BEGIN)
+                { // 换向倒计时：关掉当前那一路后，DIR_SWITCH_DELAY_MS 到点再把目标那一路打开
+                  // 这里不判 FLAG_IS_DEVICE_OPEN：所有关机/开机路径都会先关中断把 dir_delay 清 0
+                    if (dir_delay)
                     {
-                        cnt = 0;
-                        HEATING_ON();
+                        dir_delay--;
 
-                        if (PWM1EC)
+                        if (0 == dir_delay)
                         {
-                            // 如果pwm1正在输出，关闭它
-                            PWM1EC = 0;
-                            flag_is_enable_pwm0_in_isr = 1; // 一旦定时结束，打开 pwm0
-                        }
-                        else
-                        {
-                            // 如果pwm0正在输出，关闭它
-                            PWM0EC = 0;
-                            flag_is_enable_pwm0_in_isr = 0; // 一旦定时结束，打开 pwm1
-                        }
-
-                        sub_mode_status = SUB_MODE_1_HANDLING;
-                    }
-                    else if (sub_mode_status == SUB_MODE_1_HANDLING)
-                    {
-                        cnt++;
-                        if (cnt >= 1000)
-                        {
-                            cnt = 0;
-                            if (flag_is_enable_pwm0_in_isr)
-                            {
-                                PWM0EC = 1;
-                            }
-                            else
+                            if (flag_motor_rev_target)
                             {
                                 PWM1EC = 1;
                             }
+                            else
+                            {
+                                PWM0EC = 1;
+                            }
 
-                            sub_mode_status = SUB_MODE_1_END;
+                            flag_motor_is_rev = flag_motor_rev_target;
                         }
-                    }
-                    else
-                    {
-                        cnt = 0;
-                        flag_is_enable_pwm0_in_isr = 0;
                     }
                 }
 
@@ -1107,7 +1137,7 @@ void int_isr(void) __interrupt
                     if (flag_tim_scan_maybe_shut_down)
                     {
                         shut_down_bat_cnt++;
-                        if (shut_down_bat_cnt >= 1000) // xx ms
+                        if (shut_down_bat_cnt >= SHUT_DOWN_CONFIRM_MS) // 低电压关机确认时间
                         {
                             shut_down_bat_cnt = 0;
                             flag_is_needed_shut_down = 1;
@@ -1120,25 +1150,16 @@ void int_isr(void) __interrupt
                     }
                 } // 关机电量检测
 
-                { // 充电时，调节电流时间间隔控制；另外加入了充电累计时间计数
-                    static u16 update_current_time_cnt;
+                { // 充电累计时间计数（3h07min 充满显示用）
                     if (FLAG_IS_IN_CHARGING)
                     {
-                        update_current_time_cnt++;
-                        if (update_current_time_cnt >= 500)
-                        {
-                            update_current_time_cnt = 0;
-                            flag_is_update_current = 1;
-                        }
-
                         charge_time_cnt++;
                     }
                     else
                     {
                         charge_time_cnt = 0;
                     }
-
-                } // 充电时，调节电流时间间隔控制；另外加入了充电累计时间计数
+                } // 充电累计时间计数
             }
         }
 
