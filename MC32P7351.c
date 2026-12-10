@@ -81,7 +81,7 @@ static volatile uint8_t key_scan_count;          // 按键扫描分频（1ms →
 static volatile uint16_t low_battery_count;      // 低电量报警连续确认（单位：ms）：ISR 读写
 static volatile uint16_t shutdown_confirm_count; // 低压关机连续确认（单位：ms）：ISR 读写
 /* 低电量报警闪灯：红灯 200ms 亮 / 200ms 灭，由 ISR 的 1ms 节拍定时（主循环不阻塞） */
-static volatile uint8_t low_battery_blink_count; // 闪灯半周期计数（单位：ms，0~199）：ISR 读写
+static volatile uint8_t low_battery_blink_count; // 闪灯半周期计数（单位：ms，计到 200 翻转）：ISR 读写
 
 /**
  * @brief 毫秒级阻塞延时
@@ -425,6 +425,10 @@ void device_shutdown(void)
     pending_key_event = KEY_EVENT_NONE; // 丢掉挂起的按键事件，避免关机后又被它重新开机
     pending_press_count = 0;
     key_event = KEY_EVENT_NONE;
+    // 关机后不能再报低电：插着充电器时电池端电压可能还落在报警带，
+    // 不清掉这个源标志，ISR 会在 5s 后把 is_low_battery 又置 1（和呼吸灯抢红灯）
+    maybe_low_battery = 0;
+    maybe_need_shutdown = 0;
     SYS_EXIT_CRITICAL_SECTION();
 
     HEATING_OFF(); // 关闭加热
