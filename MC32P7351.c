@@ -80,6 +80,8 @@ static volatile uint8_t tick_count_1ms;          // 100us → 1ms 的分频计�
 static volatile uint8_t key_scan_count;          // 按键扫描分频（1ms → 10ms）：ISR 读写
 static volatile uint16_t low_battery_count;      // 低电量报警连续确认（单位：ms）：ISR 读写
 static volatile uint16_t shutdown_confirm_count; // 低压关机连续确认（单位：ms）：ISR 读写
+/* 低电量报警闪灯：红灯 200ms 亮 / 200ms 灭，由 ISR 的 1ms 节拍定时（主循环不阻塞） */
+static volatile uint8_t low_battery_blink_count; // 闪灯半周期计数（单位：ms，0~199）：ISR 读写
 
 /**
  * @brief 毫秒级阻塞延时
@@ -920,12 +922,13 @@ label:
 /**
  * @brief 主循环调度
  *
- * 顺序：按键事件 → 电池/充电扫描 → 自动换向 → 自动关机 → 充电 PWM 调节 → 低电闪灯 → 低功耗。
+ * 顺序：按键事件 → 电池/充电扫描 → 自动换向 → 自动关机 → 充电 PWM 调节 → 低功耗。
  * 上电先测一次电池是否装好（拔掉电池时电池端只有充电口电压），没装就红灯 1Hz 闪烁提示并跳过后续逻辑。
  * @note 1) 每次循环约 55~90ms，所有 1ms 计时都在 T3 中断里累加，主循环只读；
  *       2) 充电 PWM 调节全是经验标定值，改标定只改 user.h 的 CHARGE_* 宏；
  *       3) delay_ms 是阻塞的，只在本函数（主循环）里用；
- *       4) 喂狗放在 while(1) 末尾，长延时（delay_ms）内部也会喂狗。
+ *       4) 低电量红灯闪灯在 T3 中断里做，主循环不再为它阻塞；
+ *       5) 喂狗放在 while(1) 末尾，长延时（delay_ms）内部也会喂狗。
  */
 void main(void)
 {
@@ -1117,22 +1120,8 @@ void main(void)
             T2DATA = charge_pwm_last_value;
         }
 
-        if (is_low_battery) {
-            // 工作时检测到低电量
-            // LED_CHARGING_ON();
-            LED_RED_ON();
-            for (i = 0; i < LOW_BATTERY_BLINK_LOOP_COUNT; i++) {
-                key_event_process();
-                delay_ms(LOW_BATTERY_BLINK_STEP_MS);
-            }
-
-            // LED_CHARGING_OFF();
-            LED_RED_OFF();
-            for (i = 0; i < LOW_BATTERY_BLINK_LOOP_COUNT; i++) {
-                key_event_process();
-                delay_ms(LOW_BATTERY_BLINK_STEP_MS);
-            }
-        }
+        // 低电量报警闪灯已经在 T3 中断里做（红灯 200ms 亮 / 200ms 灭），
+        // 主循环这里不再阻塞等待，按键/休眠/定时都照常跑。
 
         low_power_scan_process(); // 低功耗
 
@@ -1149,10 +1138,11 @@ void main(void)
  *
  * 入口/出口用 __asm 保存/恢复累加器和状态寄存器；
  * 每 TICK_1MS_DIV(10) 次进 1ms 逻辑（按键扫描、换向倒计时、两个运行计时、
- * 低电确认、关机确认、充电计时），呼吸灯 PWM 则每个中断都跑一次。
+ * 低电确认/低电闪灯、关机确认、充电计时），呼吸灯 PWM 则每个中断都跑一次。
  * @note 1) 中断里只做计数、标志位和 GPIO，禁止延时/滤波/浮点；
  *       2) 和主循环共享的 >8 位变量，主循环侧要关中断读快照；
- *       3) 呼吸灯只在充电且未满电、未禁用时刷新，其它情况不碰 LED 引脚。
+ *       3) 红灯的写主只有三处：充电呼吸（本中断）、低电报警闪灯（本中断）、
+ *          电池未装上电检测（主循环），三者互斥；其它情况不碰 LED 引脚。
  */
 void timer3_isr(void) __interrupt
 {
@@ -1206,15 +1196,36 @@ void timer3_isr(void) __interrupt
                 { // 低电量检测
                     if (maybe_low_battery) {
                         low_battery_count++;
-                        if (low_battery_count >= LOW_BATTERY_CONFIRM_MS) // xx ms
+                        if (low_battery_count >= LOW_BATTERY_CONFIRM_MS) // 连续 5s 确认
                         {
                             low_battery_count = 0;
+
+                            if (0 == is_low_battery) {
+                                // 刚进入报警：先点亮红灯（和原程序"先亮后灭"一致），
+                                // 只在 0→1 时做一次，后面 5s 的重复确认不再打乱闪烁相位
+                                low_battery_blink_count = 0;
+                                LED_RED_ON();
+                            }
+
                             is_low_battery = 1;
                         }
                     } else {
                         low_battery_count = 0;
                     }
                 } // 低电量检测
+
+                { // 低电量报警闪灯：红灯 200ms 亮 / 200ms 灭
+                    // 放在定时器里做，主循环不再为它阻塞 400ms；用 IOP1 的 P14 数据位翻转
+                    if (is_low_battery) {
+                        low_battery_blink_count++;
+                        if (low_battery_blink_count >= LOW_BATTERY_BLINK_HALF_MS) {
+                            low_battery_blink_count = 0;
+                            LED_RED_PIN = (0 == LED_RED_PIN) ? LED_OFF : LED_ON;
+                        }
+                    } else {
+                        low_battery_blink_count = 0;
+                    }
+                } // 低电量报警闪灯
 
                 { // 关机电量检测
                     if (maybe_need_shutdown) {

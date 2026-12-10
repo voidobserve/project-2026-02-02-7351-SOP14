@@ -305,9 +305,8 @@ enum
     }
 
 // 电池 / 低电提示闪灯
-#define BATTERY_MISSING_BLINK_MS     (500) // 电池未装时红灯 1Hz 闪烁的半周期，单位 ms
-#define LOW_BATTERY_BLINK_LOOP_COUNT (20)  // 低电报警：红灯亮/灭各循环的次数
-#define LOW_BATTERY_BLINK_STEP_MS    (10)  // 低电报警闪灯每步延时，单位 ms（20 × 10 = 200ms 一个半周期）
+#define BATTERY_MISSING_BLINK_MS  (500) // 电池未装时红灯 1Hz 闪烁的半周期，单位 ms
+#define LOW_BATTERY_BLINK_HALF_MS (200) // 低电报警：红灯亮/灭各 200ms（由 T3 的 1ms 节拍翻转，不阻塞主循环）
 
 // 定义adc检测的引脚，用在adc切换检测引脚
 enum
